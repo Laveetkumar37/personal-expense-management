@@ -1,3 +1,4 @@
+
 Feature: Budget Management
   As a user
   I want to create monthly budgets
@@ -24,3 +25,11 @@ Feature: Budget Management
     And the budget month is "2026-11"
     When I create the budget
     Then the budget should be rejected
+
+  Scenario: Calculate total expenses for a budget category and month
+    Given I have a budget of 300.00 for category "Food" in month "2026-11"
+    And I record an expense of 15.50 for category "Food" on "2026-11-05"
+    And I record an expense of 20.00 for category "Food" on "2026-11-12"
+    And I record an expense of 10.00 for category "Transport" on "2026-11-15"
+    When I calculate the spent amount for the budget
+    Then the total spent amount should be 35.50
