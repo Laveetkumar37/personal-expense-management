@@ -33,3 +33,14 @@ Feature: Budget Management
     And I record an expense of 10.00 for category "Transport" on "2026-11-15"
     When I calculate the spent amount for the budget
     Then the total spent amount should be 35.50
+    
+    
+    
+  Scenario: Calculate the remaining budget
+    Given I have a budget of 300.00 for category "Food" in month "2026-11"
+    And I record an expense of 15.50 for category "Food" on "2026-11-05"
+    And I record an expense of 20.00 for category "Food" on "2026-11-12"
+    And I record an expense of 10.00 for category "Transport" on "2026-11-15"
+    When I calculate the remaining amount for the budget
+    Then the remaining budget amount should be 264.50
+    
