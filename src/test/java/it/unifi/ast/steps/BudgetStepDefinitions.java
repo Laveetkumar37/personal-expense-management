@@ -27,7 +27,8 @@ public class BudgetStepDefinitions {
 
     private List<Expense> expenses;
     private BigDecimal spentAmount;
-
+    private BigDecimal remainingAmount;
+    
     @Given("I have a budget amount of {double}")
     public void i_have_a_budget_amount_of(double amount) {
         this.amount = BigDecimal.valueOf(amount);
@@ -110,6 +111,20 @@ public class BudgetStepDefinitions {
         assertNotNull(spentAmount);
 
         assertEquals(0, spentAmount.compareTo(
+                BigDecimal.valueOf(expectedAmount)));
+    }
+    
+    
+    @When("I calculate the remaining amount for the budget")
+    public void i_calculate_the_remaining_amount_for_the_budget() {
+        remainingAmount = budget.calculateRemaining(expenses);
+    }
+
+    @Then("the remaining budget amount should be {double}")
+    public void the_remaining_budget_amount_should_be(double expectedAmount) {
+        assertNotNull(remainingAmount);
+
+        assertEquals(0, remainingAmount.compareTo(
                 BigDecimal.valueOf(expectedAmount)));
     }
 }
