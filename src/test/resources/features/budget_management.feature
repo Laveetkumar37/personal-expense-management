@@ -44,3 +44,9 @@ Feature: Budget Management
     When I calculate the remaining amount for the budget
     Then the remaining budget amount should be 264.50
     
+
+  Scenario: Calculate remaining budget when no expenses are recorded
+    Given I have a budget of 300.00 for category "Food" in month "2026-11"
+    When I calculate the remaining amount for the budget
+    Then the remaining budget amount should be 300.00
+    
