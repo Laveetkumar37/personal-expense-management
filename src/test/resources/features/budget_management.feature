@@ -50,3 +50,12 @@ Feature: Budget Management
     When I calculate the remaining amount for the budget
     Then the remaining budget amount should be 300.00
     
+    
+    
+  Scenario: Calculate negative remaining budget when expenses exceed budget
+    Given I have a budget of 300.00 for category "Food" in month "2026-11"
+    And I record an expense of 180.00 for category "Food" on "2026-11-05"
+    And I record an expense of 150.00 for category "Food" on "2026-11-12"
+    When I calculate the remaining amount for the budget
+    Then the remaining budget amount should be -30.00
+    
