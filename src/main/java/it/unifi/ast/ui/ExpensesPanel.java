@@ -21,10 +21,8 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import java.awt.FlowLayout;
 import it.unifi.ast.model.Expense;
-import java.util.ArrayList;
 import java.util.List;
-import it.unifi.ast.repository.ExpenseRepository;
-
+import it.unifi.ast.service.ExpenseService;
 public class ExpensesPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -33,15 +31,19 @@ public class ExpensesPanel extends JPanel {
     private JTextField amountTextField;
     private JTextField dateTextField;
     private JTable expensesTable;
-    private final ExpenseRepository expenseRepository =
-            new ExpenseRepository();
-    public ExpensesPanel() {
-        this(new ArrayList<>());
-    }
+    private final ExpenseService expenseService;
+    public ExpensesPanel(
+            List<Expense> expenses,
+            ExpenseService expenseService) {
 
-    public ExpensesPanel(List<Expense> expenses) {
+        if (expenses == null || expenseService == null) {
+            throw new IllegalArgumentException(
+                "Expenses and ExpenseService cannot be null"
+            );
+        }
 
         this.expenses = expenses;
+        this.expenseService = expenseService;
 
         setLayout(new BorderLayout());
 
@@ -232,7 +234,7 @@ public class ExpensesPanel extends JPanel {
                         amount, description, date, category);
 
              // Save expense in MySQL
-                expenseRepository.save(expense);
+                expenseService.addExpense(expense);
 
                 // Update the shared expense list
                 expenses.add(expense);
@@ -326,7 +328,8 @@ public class ExpensesPanel extends JPanel {
 
     private void loadExpenses() {
         try {
-            List<Expense> savedExpenses = expenseRepository.findAll();
+        	List<Expense> savedExpenses =
+        	        expenseService.getAllExpenses();
 
             // Update the shared expense list
             expenses.clear();

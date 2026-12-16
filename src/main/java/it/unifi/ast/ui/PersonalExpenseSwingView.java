@@ -1,189 +1,405 @@
+
 package it.unifi.ast.ui;
 
-import java.awt.EventQueue;
-import javax.swing.JTable;
-import it.unifi.ast.ui.BudgetPanel;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import javax.swing.JLabel;
-import javax.swing.SwingConstants;
+import java.awt.CardLayout;
+import java.awt.EventQueue;
 import java.awt.Font;
 import java.awt.GridLayout;
-import javax.swing.JButton;
-import javax.swing.border.LineBorder;
-import java.awt.Color;
-import javax.swing.JScrollPane;
-import javax.swing.table.DefaultTableModel;
-import java.awt.CardLayout;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JButton;
+import javax.swing.SwingConstants;
+import javax.swing.border.LineBorder;
+import javax.swing.table.DefaultTableModel;
+
+import java.awt.Color;
+
+import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
+import it.unifi.ast.repository.ExpenseRepository;
+import it.unifi.ast.repository.BudgetRepository;
+import it.unifi.ast.service.ExpenseService;
+import it.unifi.ast.service.BudgetService;
 
 public class PersonalExpenseSwingView extends JFrame {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	/**
-	 * Launch the application.
-	 */
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					PersonalExpenseSwingView frame = new PersonalExpenseSwingView();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
-	}
+    private ExpenseService expenseService;
+    private BudgetService budgetService;
 
-	/**
-	 * Create the frame.
-	 */
-	public PersonalExpenseSwingView() {
-	    setTitle("Personal Expense and Budget Management System");
-	    setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-	    setSize(900, 600);
-	    setLocationRelativeTo(null);
-	    setResizable(false);
-	    
-	    JPanel Header = new JPanel();
-	    getContentPane().add(Header, BorderLayout.NORTH);
-	    
-	    JLabel lblNewLabel_1 = new JLabel("Personal Expense and Budget Management System");
-	    lblNewLabel_1.setVerticalAlignment(SwingConstants.TOP);
-	    lblNewLabel_1.setHorizontalAlignment(SwingConstants.CENTER);
-	    lblNewLabel_1.setFont(new Font("SansSerif", Font.BOLD, 20));
-	    Header.add(lblNewLabel_1);
-	    
-	    JPanel Navigation_panel = new JPanel();
-	    getContentPane().add(Navigation_panel, BorderLayout.WEST);
-	    Navigation_panel.setLayout(new GridLayout(3, 1, 0, 5));
-	    
-	    JButton dashboardButton = new JButton("Dashboard");
-	    Navigation_panel.add(dashboardButton);
-	    
-	    JButton expensesButton = new JButton("Expenses");
-	    Navigation_panel.add(expensesButton);
-	    
-	    JButton budgetsButton = new JButton("Budgets");
-	    Navigation_panel.add(budgetsButton);
-	    
-	 // Main content panel with CardLayout
-	    CardLayout cardLayout = new CardLayout();
+    private JLabel totalExpensesAmountLabel;
+    private JLabel monthlyBudgetAmountLabel;
+    private JLabel remainingBalanceAmountLabel;
 
-	    JPanel Main_content_panel = new JPanel(cardLayout);
+    private DefaultTableModel recentExpensesTableModel;
 
-	    getContentPane().add(Main_content_panel, BorderLayout.CENTER);
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                PersonalExpenseSwingView frame =
+                        new PersonalExpenseSwingView();
 
-	    // Dashboard screen
-	    JPanel dashboardPanel = new JPanel(new BorderLayout(0, 0));
-	    
-	    JLabel dashboardTitleLabel = new JLabel("Dashboard Overview");
-	    dashboardTitleLabel.setFont(new Font("Tahoma", Font.BOLD, 22));
-	    dashboardPanel.add(dashboardTitleLabel, BorderLayout.NORTH);
-	    
-	    JPanel Summary_panel = new JPanel();
-	    dashboardPanel.add(Summary_panel, BorderLayout.CENTER);
-	    Summary_panel.setLayout(new GridLayout(1, 3, 10, 10));
-	    
-	    JPanel totalExpensesPanel = new JPanel();
-	    totalExpensesPanel.setBorder(new LineBorder(Color.LIGHT_GRAY));
-	    Summary_panel.add(totalExpensesPanel);
-	    totalExpensesPanel.setLayout(new BorderLayout(0, 0));
-	    
-	    JLabel totalExpensesTitleLabel = new JLabel("Total Expenses");
-	    totalExpensesTitleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    totalExpensesTitleLabel.setFont(new Font("Tahoma", Font.BOLD, 16));
-	    totalExpensesPanel.add(totalExpensesTitleLabel, BorderLayout.NORTH);
-	    
-	    JLabel totalExpensesAmountLabel = new JLabel("€0.00");
-	    totalExpensesAmountLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    totalExpensesAmountLabel.setFont(new Font("Tahoma", Font.BOLD, 22));
-	    totalExpensesPanel.add(totalExpensesAmountLabel, BorderLayout.CENTER);
-	    
-	    JPanel monthlyBudgetPanel = new JPanel();
-	    monthlyBudgetPanel.setBorder(new LineBorder(Color.LIGHT_GRAY));
-	    Summary_panel.add(monthlyBudgetPanel);
-	    monthlyBudgetPanel.setLayout(new BorderLayout(0, 0));
-	    
-	    JLabel monthlyBudgetTitleLabel = new JLabel("Monthly Budget");
-	    monthlyBudgetTitleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    monthlyBudgetTitleLabel.setFont(new Font("Tahoma", Font.BOLD, 16));
-	    monthlyBudgetPanel.add(monthlyBudgetTitleLabel, BorderLayout.NORTH);
-	    
-	    JLabel monthlyBudgetAmountLabel = new JLabel("€0.00");
-	    monthlyBudgetAmountLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    monthlyBudgetAmountLabel.setFont(new Font("Tahoma", Font.BOLD, 22));
-	    monthlyBudgetPanel.add(monthlyBudgetAmountLabel);
-	    
-	    JPanel remainingBalancePanel = new JPanel();
-	    remainingBalancePanel.setBorder(new LineBorder(Color.LIGHT_GRAY));
-	    Summary_panel.add(remainingBalancePanel);
-	    remainingBalancePanel.setLayout(new BorderLayout(0, 0));
-	    
-	    JLabel remainingBalanceTitleLabel = new JLabel("Remaining Balance");
-	    remainingBalanceTitleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    remainingBalanceTitleLabel.setFont(new Font("Tahoma", Font.BOLD, 16));
-	    remainingBalancePanel.add(remainingBalanceTitleLabel, BorderLayout.NORTH);
-	    
-	    JLabel remainingBalanceAmountLabel = new JLabel("€0.00");
-	    remainingBalanceAmountLabel.setHorizontalAlignment(SwingConstants.CENTER);
-	    remainingBalanceAmountLabel.setFont(new Font("Tahoma", Font.BOLD, 22));
-	    remainingBalancePanel.add(remainingBalanceAmountLabel);
-	    
-	    JPanel recentExpensesPanel = new JPanel();
-	    dashboardPanel.add(recentExpensesPanel, BorderLayout.SOUTH);
-	    recentExpensesPanel.setLayout(new BorderLayout(0, 0));
-	    
-	    JLabel recentExpensesTitleLabel = new JLabel("Recent Expenses");
-	    recentExpensesTitleLabel.setFont(new Font("Tahoma", Font.BOLD, 16));
-	    recentExpensesPanel.add(recentExpensesTitleLabel, BorderLayout.NORTH);
-	    
-	    JScrollPane scrollPane = new JScrollPane();
-	    recentExpensesPanel.add(scrollPane, BorderLayout.CENTER);
-	    
-	    JTable table = new JTable();
-	    table.setModel(new DefaultTableModel(
-	    	new Object[][] {
-	    	},
-	    	new String[] {
-	    		"Date", "Description", "Category", "Amount"
-	    	}
-	    ));
-	    
-	    scrollPane.setViewportView(table);
-	 // Shared expense list for the application
-	    List<Expense> sharedExpenses = new ArrayList<>();
+                frame.setVisible(true);
 
-	    // Register screens in CardLayout
-	    Main_content_panel.add(dashboardPanel, "DASHBOARD");
-	    Main_content_panel.add(
-	            new ExpensesPanel(sharedExpenses), "EXPENSES");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
 
-	 // Budget Management screen
-	    BudgetPanel budgetPanel = new BudgetPanel(sharedExpenses);
+    public PersonalExpenseSwingView() {
 
-	    Main_content_panel.add(budgetPanel, "BUDGETS");
+        setTitle("Personal Expense and Budget Management System");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(900, 600);
+        setLocationRelativeTo(null);
+        setResizable(false);
 
-	    // Navigation button actions
-	    dashboardButton.addActionListener(e ->
-	        cardLayout.show(Main_content_panel, "DASHBOARD"));
+        // Header
+        JPanel header = new JPanel();
+        getContentPane().add(header, BorderLayout.NORTH);
 
-	    expensesButton.addActionListener(e ->
-	        cardLayout.show(Main_content_panel, "EXPENSES"));
+        JLabel applicationTitle = new JLabel(
+                "Personal Expense and Budget Management System");
 
-	    budgetsButton.addActionListener(e -> {
-	        budgetPanel.refreshBudgets();
-	        cardLayout.show(Main_content_panel, "BUDGETS");
-	    });
+        applicationTitle.setVerticalAlignment(SwingConstants.TOP);
+        applicationTitle.setHorizontalAlignment(SwingConstants.CENTER);
+        applicationTitle.setFont(
+                new Font("SansSerif", Font.BOLD, 20));
 
-	    // Display Dashboard initially
-	    cardLayout.show(Main_content_panel, "DASHBOARD");
+        header.add(applicationTitle);
 
-	}
+        // Navigation
+        JPanel navigationPanel = new JPanel();
+        getContentPane().add(navigationPanel, BorderLayout.WEST);
+        navigationPanel.setLayout(new GridLayout(3, 1, 0, 5));
 
+        JButton dashboardButton = new JButton("Dashboard");
+        JButton expensesButton = new JButton("Expenses");
+        JButton budgetsButton = new JButton("Budgets");
+
+        navigationPanel.add(dashboardButton);
+        navigationPanel.add(expensesButton);
+        navigationPanel.add(budgetsButton);
+
+        // Main content with CardLayout
+        CardLayout cardLayout = new CardLayout();
+        JPanel mainContentPanel = new JPanel(cardLayout);
+
+        getContentPane().add(mainContentPanel, BorderLayout.CENTER);
+
+        // Dashboard
+        JPanel dashboardPanel =
+                new JPanel(new BorderLayout(0, 0));
+
+        JLabel dashboardTitleLabel =
+                new JLabel("Dashboard Overview");
+
+        dashboardTitleLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 22));
+
+        dashboardPanel.add(
+                dashboardTitleLabel, BorderLayout.NORTH);
+
+        // Summary cards
+        JPanel summaryPanel = new JPanel();
+        summaryPanel.setLayout(new GridLayout(1, 3, 10, 10));
+
+        dashboardPanel.add(summaryPanel, BorderLayout.CENTER);
+
+        // Total Expenses card
+        JPanel totalExpensesPanel = new JPanel();
+        totalExpensesPanel.setBorder(
+                new LineBorder(Color.LIGHT_GRAY));
+
+        totalExpensesPanel.setLayout(
+                new BorderLayout(0, 0));
+
+        JLabel totalExpensesTitleLabel =
+                new JLabel("Total Expenses");
+
+        totalExpensesTitleLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        totalExpensesTitleLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 16));
+
+        totalExpensesPanel.add(
+                totalExpensesTitleLabel, BorderLayout.NORTH);
+
+        totalExpensesAmountLabel = new JLabel("€0.00");
+
+        totalExpensesAmountLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        totalExpensesAmountLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 22));
+
+        totalExpensesPanel.add(
+                totalExpensesAmountLabel, BorderLayout.CENTER);
+
+        summaryPanel.add(totalExpensesPanel);
+
+        // Monthly Budget card
+        JPanel monthlyBudgetPanel = new JPanel();
+
+        monthlyBudgetPanel.setBorder(
+                new LineBorder(Color.LIGHT_GRAY));
+
+        monthlyBudgetPanel.setLayout(
+                new BorderLayout(0, 0));
+
+        JLabel monthlyBudgetTitleLabel =
+                new JLabel("Monthly Budget");
+
+        monthlyBudgetTitleLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        monthlyBudgetTitleLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 16));
+
+        monthlyBudgetPanel.add(
+                monthlyBudgetTitleLabel, BorderLayout.NORTH);
+
+        monthlyBudgetAmountLabel = new JLabel("€0.00");
+
+        monthlyBudgetAmountLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        monthlyBudgetAmountLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 22));
+
+        monthlyBudgetPanel.add(
+                monthlyBudgetAmountLabel, BorderLayout.CENTER);
+
+        summaryPanel.add(monthlyBudgetPanel);
+
+        // Remaining Balance card
+        JPanel remainingBalancePanel = new JPanel();
+
+        remainingBalancePanel.setBorder(
+                new LineBorder(Color.LIGHT_GRAY));
+
+        remainingBalancePanel.setLayout(
+                new BorderLayout(0, 0));
+
+        JLabel remainingBalanceTitleLabel =
+                new JLabel("Remaining Balance");
+
+        remainingBalanceTitleLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        remainingBalanceTitleLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 16));
+
+        remainingBalancePanel.add(
+                remainingBalanceTitleLabel, BorderLayout.NORTH);
+
+        remainingBalanceAmountLabel = new JLabel("€0.00");
+
+        remainingBalanceAmountLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        remainingBalanceAmountLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 22));
+
+        remainingBalancePanel.add(
+                remainingBalanceAmountLabel, BorderLayout.CENTER);
+
+        summaryPanel.add(remainingBalancePanel);
+
+        // Recent Expenses
+        JPanel recentExpensesPanel = new JPanel();
+        recentExpensesPanel.setLayout(
+                new BorderLayout(0, 0));
+
+        dashboardPanel.add(
+                recentExpensesPanel, BorderLayout.SOUTH);
+
+        JLabel recentExpensesTitleLabel =
+                new JLabel("Recent Expenses");
+
+        recentExpensesTitleLabel.setFont(
+                new Font("Tahoma", Font.BOLD, 16));
+
+        recentExpensesPanel.add(
+                recentExpensesTitleLabel, BorderLayout.NORTH);
+
+        recentExpensesTableModel = new DefaultTableModel(
+                new Object[][] {},
+                new String[] {
+                        "Date",
+                        "Description",
+                        "Category",
+                        "Amount"
+                }) {
+
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        JTable recentExpensesTable =
+                new JTable(recentExpensesTableModel);
+
+        JScrollPane scrollPane =
+                new JScrollPane(recentExpensesTable);
+
+        recentExpensesPanel.add(
+                scrollPane, BorderLayout.CENTER);
+
+        // Shared expense list
+        List<Expense> sharedExpenses = new ArrayList<>();
+
+        // Create repositories
+        ExpenseRepository expenseRepository =
+                new ExpenseRepository();
+
+        BudgetRepository budgetRepository =
+                new BudgetRepository();
+
+        // Create services using constructor injection
+        expenseService =
+                new ExpenseService(expenseRepository);
+
+        budgetService =
+                new BudgetService(budgetRepository);
+
+        // Register screens
+        mainContentPanel.add(
+                dashboardPanel, "DASHBOARD");
+
+        mainContentPanel.add(
+                new ExpensesPanel(sharedExpenses, expenseService),
+                "EXPENSES");
+
+        BudgetPanel budgetPanel =
+                new BudgetPanel(sharedExpenses, budgetService);
+
+        mainContentPanel.add(
+                budgetPanel, "BUDGETS");
+
+        // Navigation actions
+        dashboardButton.addActionListener(e -> {
+            refreshDashboard();
+            cardLayout.show(mainContentPanel, "DASHBOARD");
+        });
+
+        expensesButton.addActionListener(e ->
+                cardLayout.show(mainContentPanel, "EXPENSES"));
+
+        budgetsButton.addActionListener(e -> {
+            budgetPanel.refreshBudgets();
+            cardLayout.show(mainContentPanel, "BUDGETS");
+        });
+
+        // Load Dashboard initially
+        refreshDashboard();
+
+        cardLayout.show(mainContentPanel, "DASHBOARD");
+    }
+
+    // Refresh Dashboard using existing services
+    private void refreshDashboard() {
+
+        try {
+
+            List<Expense> expenses =
+                    expenseService.getAllExpenses();
+
+            List<Budget> budgets =
+                    budgetService.getAllBudgets();
+
+            BigDecimal totalExpenses = BigDecimal.ZERO;
+            BigDecimal monthlyBudget = BigDecimal.ZERO;
+            BigDecimal remainingBalance = BigDecimal.ZERO;
+
+            YearMonth currentMonth = YearMonth.now();
+
+            // Calculate total expenses
+            for (Expense expense : expenses) {
+                totalExpenses = totalExpenses.add(
+                        expense.getAmount());
+            }
+
+            // Calculate current month's budget
+            for (Budget budget : budgets) {
+
+                if (budget.getMonth().equals(currentMonth)) {
+
+                    monthlyBudget = monthlyBudget.add(
+                            budget.getAmount());
+
+                    remainingBalance = remainingBalance.add(
+                            budget.calculateRemaining(expenses));
+                }
+            }
+
+            // Update summary cards
+            totalExpensesAmountLabel.setText(
+                    formatCurrency(totalExpenses));
+
+            monthlyBudgetAmountLabel.setText(
+                    formatCurrency(monthlyBudget));
+
+            remainingBalanceAmountLabel.setText(
+                    formatCurrency(remainingBalance));
+
+            // Display latest five expenses
+            recentExpensesTableModel.setRowCount(0);
+
+            List<Expense> recentExpenses =
+                    new ArrayList<>(expenses);
+
+            recentExpenses.sort(
+                    Comparator.comparing(Expense::getDate)
+                            .reversed());
+
+            int limit = Math.min(5, recentExpenses.size());
+
+            for (int i = 0; i < limit; i++) {
+
+                Expense expense = recentExpenses.get(i);
+
+                recentExpensesTableModel.addRow(
+                        new Object[] {
+                                expense.getDate(),
+                                expense.getDescription(),
+                                expense.getCategory(),
+                                formatCurrency(expense.getAmount())
+                        });
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to load Dashboard data: "
+                            + e.getMessage(),
+                    "Dashboard Error",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private String formatCurrency(BigDecimal amount) {
+        return String.format(
+                Locale.US, "€%.2f", amount);
+    }
 }

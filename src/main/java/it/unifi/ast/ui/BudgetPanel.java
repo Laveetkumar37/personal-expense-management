@@ -20,7 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.model.Budget;
-import it.unifi.ast.repository.BudgetRepository;
+import it.unifi.ast.service.BudgetService;
 
 public class BudgetPanel extends JPanel {
 	private final List<Expense> expenses;
@@ -30,9 +30,21 @@ public class BudgetPanel extends JPanel {
     private JTable budgetsTable;
     private DefaultTableModel tableModel;
     private List<Budget> budgets = new ArrayList<>();
-    private final BudgetRepository budgetRepository = new BudgetRepository();
-    public BudgetPanel(List<Expense> expenses) {
+    private final BudgetService budgetService;
+    
+    public BudgetPanel(
+            List<Expense> expenses,
+            BudgetService budgetService) {
+
+        if (expenses == null || budgetService == null) {
+            throw new IllegalArgumentException(
+                "Expenses and BudgetService cannot be null"
+            );
+        }
+
         this.expenses = expenses;
+        this.budgetService = budgetService;
+        
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -113,8 +125,8 @@ public class BudgetPanel extends JPanel {
                 );
 
              // Save budget in MySQL
-                budgetRepository.save(budget);
-
+                budgetService.addBudget(budget);
+                
                 // Update the local budget list only once
                 budgets.add(budget);
 
@@ -182,8 +194,7 @@ public class BudgetPanel extends JPanel {
     }
     private void loadBudgets() {
         try {
-            List<Budget> savedBudgets = budgetRepository.findAll();
-
+        	List<Budget> savedBudgets = budgetService.getAllBudgets();
             budgets.clear();
             budgets.addAll(savedBudgets);
 
