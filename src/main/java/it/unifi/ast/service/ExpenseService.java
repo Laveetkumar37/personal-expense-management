@@ -3,7 +3,7 @@ package it.unifi.ast.service;
 
 import java.util.List;
 import java.util.Optional;
-
+import com.google.inject.Inject;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.repository.ExpenseRepository;
 
@@ -12,6 +12,7 @@ public class ExpenseService {
     private final ExpenseRepository expenseRepository;
 
     // Constructor injection
+    @Inject
     public ExpenseService(ExpenseRepository expenseRepository) {
         if (expenseRepository == null) {
             throw new IllegalArgumentException(

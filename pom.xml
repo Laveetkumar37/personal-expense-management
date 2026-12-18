@@ -124,6 +124,15 @@
     <scope>test</scope>
 </dependency>
 
+
+
+<!-- Google Guice: Dependency Injection -->
+<dependency>
+    <groupId>com.google.inject</groupId>
+    <artifactId>guice</artifactId>
+    <version>7.0.0</version>
+</dependency>
+
     </dependencies>
 
     <build>

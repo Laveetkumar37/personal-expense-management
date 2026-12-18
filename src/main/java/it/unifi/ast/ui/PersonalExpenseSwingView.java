@@ -27,11 +27,12 @@ import java.awt.Color;
 
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
-import it.unifi.ast.repository.impl.JpaBudgetRepository;
-import it.unifi.ast.repository.impl.JpaExpenseRepository;
 import it.unifi.ast.service.ExpenseService;
 import it.unifi.ast.service.BudgetService;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 
+import it.unifi.ast.config.AppModule;
 public class PersonalExpenseSwingView extends JFrame {
 
     private static final long serialVersionUID = 1L;
@@ -266,19 +267,10 @@ public class PersonalExpenseSwingView extends JFrame {
         // Shared expense list
         List<Expense> sharedExpenses = new ArrayList<>();
 
-        // Create repositories
-        JpaExpenseRepository expenseRepository =
-                new JpaExpenseRepository();
+        Injector injector = Guice.createInjector(new AppModule());
 
-        JpaBudgetRepository budgetRepository =
-                new JpaBudgetRepository();
-
-        // Create services using constructor injection
-        expenseService =
-                new ExpenseService(expenseRepository);
-
-        budgetService =
-                new BudgetService(budgetRepository);
+        expenseService = injector.getInstance(ExpenseService.class);
+        budgetService = injector.getInstance(BudgetService.class);
 
         // Register screens
         mainContentPanel.add(

@@ -6,12 +6,13 @@ import java.util.Optional;
 
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.repository.BudgetRepository;
-
+import com.google.inject.Inject;
 public class BudgetService {
 
     private final BudgetRepository budgetRepository;
 
     // Constructor injection
+    @Inject
     public BudgetService(BudgetRepository budgetRepository) {
         if (budgetRepository == null) {
             throw new IllegalArgumentException(
