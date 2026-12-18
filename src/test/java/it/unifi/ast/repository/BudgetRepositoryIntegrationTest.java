@@ -19,6 +19,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.persistence.JpaUtil;
+import it.unifi.ast.repository.impl.JpaBudgetRepository;
 
 @Testcontainers
 class BudgetRepositoryIntegrationTest {
@@ -30,7 +31,7 @@ class BudgetRepositoryIntegrationTest {
                     .withUsername("testuser")
                     .withPassword("testpass");
 
-    private final BudgetRepository repository = new BudgetRepository();
+    private final JpaBudgetRepository repository = new JpaBudgetRepository();
 
     @BeforeAll
     static void configureDatabase() {

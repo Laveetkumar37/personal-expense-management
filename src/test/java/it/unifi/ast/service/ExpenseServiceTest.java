@@ -13,16 +13,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import it.unifi.ast.model.Expense;
-import it.unifi.ast.repository.ExpenseRepository;
+import it.unifi.ast.repository.impl.JpaExpenseRepository;
 
 class ExpenseServiceTest {
 
-    private ExpenseRepository repository;
+    private JpaExpenseRepository repository;
     private ExpenseService service;
 
     @BeforeEach
     void setUp() {
-        repository = mock(ExpenseRepository.class);
+        repository = mock(JpaExpenseRepository.class);
         service = new ExpenseService(repository);
     }
 

@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.persistence.JpaUtil;
+import it.unifi.ast.repository.impl.JpaExpenseRepository;
 
 @Testcontainers
 class ExpenseRepositoryIntegrationTest {
@@ -29,7 +30,7 @@ class ExpenseRepositoryIntegrationTest {
                     .withUsername("testuser")
                     .withPassword("testpass");
 
-    private final ExpenseRepository repository = new ExpenseRepository();
+    private final JpaExpenseRepository repository = new JpaExpenseRepository();
 
     @BeforeAll
     static void configureDatabase() {
