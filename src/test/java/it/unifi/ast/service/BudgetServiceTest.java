@@ -11,16 +11,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import it.unifi.ast.model.Budget;
-import it.unifi.ast.repository.BudgetRepository;
+import it.unifi.ast.repository.impl.JpaBudgetRepository;
 
 class BudgetServiceTest {
 
-    private BudgetRepository budgetRepository;
+    private JpaBudgetRepository budgetRepository;
     private BudgetService budgetService;
 
     @BeforeEach
     void setUp() {
-        budgetRepository = mock(BudgetRepository.class);
+        budgetRepository = mock(JpaBudgetRepository.class);
         budgetService = new BudgetService(budgetRepository);
     }
 

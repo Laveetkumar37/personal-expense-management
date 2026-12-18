@@ -27,8 +27,8 @@ import java.awt.Color;
 
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
-import it.unifi.ast.repository.ExpenseRepository;
-import it.unifi.ast.repository.BudgetRepository;
+import it.unifi.ast.repository.impl.JpaBudgetRepository;
+import it.unifi.ast.repository.impl.JpaExpenseRepository;
 import it.unifi.ast.service.ExpenseService;
 import it.unifi.ast.service.BudgetService;
 
@@ -267,11 +267,11 @@ public class PersonalExpenseSwingView extends JFrame {
         List<Expense> sharedExpenses = new ArrayList<>();
 
         // Create repositories
-        ExpenseRepository expenseRepository =
-                new ExpenseRepository();
+        JpaExpenseRepository expenseRepository =
+                new JpaExpenseRepository();
 
-        BudgetRepository budgetRepository =
-                new BudgetRepository();
+        JpaBudgetRepository budgetRepository =
+                new JpaBudgetRepository();
 
         // Create services using constructor injection
         expenseService =
