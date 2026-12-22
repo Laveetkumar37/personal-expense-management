@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.persistence.JpaUtil;
 import it.unifi.ast.repository.impl.JpaBudgetRepository;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class BudgetRepositoryIntegrationTest {
 
@@ -93,4 +93,43 @@ class BudgetRepositoryIntegrationTest {
         assertTrue(deleted);
         assertFalse(repository.findById(saved.getId()).isPresent());
     }
+
+@Test
+void shouldRejectNullBudget() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.save(null)
+    );
+}
+
+@Test
+void shouldRejectNullIdWhenFindingBudget() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.findById(null)
+    );
+}
+
+@Test
+void shouldReturnEmptyWhenBudgetDoesNotExist() {
+    var result = repository.findById(Long.MAX_VALUE);
+
+    assertTrue(result.isEmpty());
+}
+
+@Test
+void shouldRejectNullIdWhenDeletingBudget() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.deleteById(null)
+    );
+}
+
+@Test
+void shouldReturnFalseWhenBudgetDoesNotExist() {
+    boolean deleted = repository.deleteById(Long.MAX_VALUE);
+
+    assertFalse(deleted);
+}
+
 }

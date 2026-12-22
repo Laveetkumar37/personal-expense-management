@@ -19,7 +19,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.persistence.JpaUtil;
 import it.unifi.ast.repository.impl.JpaExpenseRepository;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class ExpenseRepositoryIntegrationTest {
 
@@ -93,4 +93,43 @@ class ExpenseRepositoryIntegrationTest {
         assertTrue(deleted);
         assertFalse(repository.findById(saved.getId()).isPresent());
     }
+
+@Test
+void shouldRejectNullExpense() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.save(null)
+    );
+}
+
+@Test
+void shouldRejectNullIdWhenFindingExpense() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.findById(null)
+    );
+}
+
+@Test
+void shouldReturnEmptyWhenExpenseDoesNotExist() {
+    var result = repository.findById(Long.MAX_VALUE);
+
+    assertTrue(result.isEmpty());
+}
+
+@Test
+void shouldRejectNullIdWhenDeletingExpense() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> repository.deleteById(null)
+    );
+}
+
+@Test
+void shouldReturnFalseWhenExpenseDoesNotExist() {
+    boolean deleted = repository.deleteById(Long.MAX_VALUE);
+
+    assertFalse(deleted);
+}
+
 }
