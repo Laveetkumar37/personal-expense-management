@@ -89,7 +89,7 @@ public class ExpensesPanel extends JPanel {
                 descriptionLabel, gbc_descriptionLabel);
 
         descriptionTextField = new JTextField();
-
+        descriptionTextField.setName("descriptionTextField");
         GridBagConstraints gbc_descriptionTextField =
                 new GridBagConstraints();
         gbc_descriptionTextField.insets =
@@ -117,8 +117,9 @@ public class ExpensesPanel extends JPanel {
 
         addExpenseFormPanel.add(amountLabel, gbc_amountLabel);
 
-        amountTextField = new JTextField();
 
+        amountTextField = new JTextField();
+        amountTextField.setName("amountTextField");
         GridBagConstraints gbc_amountTextField =
                 new GridBagConstraints();
         gbc_amountTextField.insets =
@@ -148,7 +149,7 @@ public class ExpensesPanel extends JPanel {
                 categoryLabel, gbc_categoryLabel);
 
         JComboBox<String> categoryComboBox = new JComboBox<>();
-
+        categoryComboBox.setName("categoryComboBox");
 	     // Add expense categories
 	     categoryComboBox.addItem("Food");
 	     categoryComboBox.addItem("Transport");
@@ -184,9 +185,8 @@ public class ExpensesPanel extends JPanel {
         gbc_dateLabel.gridy = 3;
 
         addExpenseFormPanel.add(dateLabel, gbc_dateLabel);
-
         dateTextField = new JTextField();
-
+        dateTextField.setName("dateTextField");
         GridBagConstraints gbc_dateTextField =
                 new GridBagConstraints();
         gbc_dateTextField.insets =
@@ -204,7 +204,7 @@ public class ExpensesPanel extends JPanel {
         // Add Expense button
         JButton addExpenseButton =
                 new JButton("Add Expense");
-
+        addExpenseButton.setName("addExpenseButton");
         GridBagConstraints gbc_addExpenseButton =
                 new GridBagConstraints();
         gbc_addExpenseButton.anchor =
@@ -309,7 +309,7 @@ public class ExpensesPanel extends JPanel {
                 expenseScrollPane, BorderLayout.CENTER);
 
         expensesTable = new JTable();
-
+        expensesTable.setName("expensesTable");
         expensesTable.setModel(new DefaultTableModel(
                 new Object[][] {},
                 new String[] {

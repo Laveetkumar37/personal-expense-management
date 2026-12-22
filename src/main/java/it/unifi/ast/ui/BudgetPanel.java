@@ -54,9 +54,8 @@ public class BudgetPanel extends JPanel {
 
         // Budget form
         JPanel formPanel = new JPanel(new GridLayout(4, 2, 10, 10));
-
         amountField = new JTextField();
-
+        amountField.setName("amountField");
         categoryComboBox = new JComboBox<>(new String[] {
             "Food",
             "Transport",
@@ -67,10 +66,12 @@ public class BudgetPanel extends JPanel {
             "Entertainment",
             "Other"
         });
-
+        categoryComboBox.setName("categoryComboBox");
         monthField = new JTextField(YearMonth.now().toString());
+        monthField.setName("monthField");
 
         JButton addBudgetButton = new JButton("Add Budget");
+        addBudgetButton.setName("addBudgetButton");
 
         formPanel.add(new JLabel("Budget Amount (€):"));
         formPanel.add(amountField);
@@ -96,6 +97,7 @@ public class BudgetPanel extends JPanel {
         	);
 
         budgetsTable = new JTable(tableModel);
+        budgetsTable.setName("budgetsTable");
 
         JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
         centerPanel.add(formPanel, BorderLayout.NORTH);

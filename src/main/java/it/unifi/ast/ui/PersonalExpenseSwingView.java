@@ -61,6 +61,22 @@ public class PersonalExpenseSwingView extends JFrame {
     }
 
     public PersonalExpenseSwingView() {
+        this(Guice.createInjector(new AppModule()));
+    }
+
+    private PersonalExpenseSwingView(Injector injector) {
+        this(
+            injector.getInstance(ExpenseService.class),
+            injector.getInstance(BudgetService.class)
+        );
+    }
+
+    PersonalExpenseSwingView(
+            ExpenseService expenseService,
+            BudgetService budgetService) {
+
+        this.expenseService = expenseService;
+        this.budgetService = budgetService;
 
         setTitle("Personal Expense and Budget Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -88,8 +104,13 @@ public class PersonalExpenseSwingView extends JFrame {
         navigationPanel.setLayout(new GridLayout(3, 1, 0, 5));
 
         JButton dashboardButton = new JButton("Dashboard");
+        dashboardButton.setName("dashboardButton");
+
         JButton expensesButton = new JButton("Expenses");
+        expensesButton.setName("expensesButton");
+
         JButton budgetsButton = new JButton("Budgets");
+        budgetsButton.setName("budgetsButton");
 
         navigationPanel.add(dashboardButton);
         navigationPanel.add(expensesButton);
@@ -107,10 +128,9 @@ public class PersonalExpenseSwingView extends JFrame {
 
         JLabel dashboardTitleLabel =
                 new JLabel("Dashboard Overview");
-
+        dashboardTitleLabel.setName("dashboardTitleLabel");
         dashboardTitleLabel.setFont(
                 new Font("Tahoma", Font.BOLD, 22));
-
         dashboardPanel.add(
                 dashboardTitleLabel, BorderLayout.NORTH);
 
@@ -141,6 +161,7 @@ public class PersonalExpenseSwingView extends JFrame {
                 totalExpensesTitleLabel, BorderLayout.NORTH);
 
         totalExpensesAmountLabel = new JLabel("€0.00");
+        totalExpensesAmountLabel.setName("totalExpensesAmountLabel");
 
         totalExpensesAmountLabel.setHorizontalAlignment(
                 SwingConstants.CENTER);
@@ -175,6 +196,7 @@ public class PersonalExpenseSwingView extends JFrame {
                 monthlyBudgetTitleLabel, BorderLayout.NORTH);
 
         monthlyBudgetAmountLabel = new JLabel("€0.00");
+        monthlyBudgetAmountLabel.setName("monthlyBudgetAmountLabel");
 
         monthlyBudgetAmountLabel.setHorizontalAlignment(
                 SwingConstants.CENTER);
@@ -209,6 +231,7 @@ public class PersonalExpenseSwingView extends JFrame {
                 remainingBalanceTitleLabel, BorderLayout.NORTH);
 
         remainingBalanceAmountLabel = new JLabel("€0.00");
+        remainingBalanceAmountLabel.setName("remainingBalanceAmountLabel");
 
         remainingBalanceAmountLabel.setHorizontalAlignment(
                 SwingConstants.CENTER);
@@ -258,6 +281,8 @@ public class PersonalExpenseSwingView extends JFrame {
         JTable recentExpensesTable =
                 new JTable(recentExpensesTableModel);
 
+        recentExpensesTable.setName("recentExpensesTable");
+
         JScrollPane scrollPane =
                 new JScrollPane(recentExpensesTable);
 
@@ -266,11 +291,6 @@ public class PersonalExpenseSwingView extends JFrame {
 
         // Shared expense list
         List<Expense> sharedExpenses = new ArrayList<>();
-
-        Injector injector = Guice.createInjector(new AppModule());
-
-        expenseService = injector.getInstance(ExpenseService.class);
-        budgetService = injector.getInstance(BudgetService.class);
 
         // Register screens
         mainContentPanel.add(
