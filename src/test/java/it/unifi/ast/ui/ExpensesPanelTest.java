@@ -48,10 +48,9 @@ class ExpensesPanelTest {
         when(expenseService.getAllExpenses())
             .thenReturn(savedExpenses);
 
-        ExpensesPanel panel = new ExpensesPanel(
-            new ArrayList<>(),
-            expenseService
-        );
+        ExpensesPanel panel = new ExpensesPanel(new ArrayList<>());
+
+        new ExpenseController(panel, expenseService);
 
         JFrame frame = new JFrame();
         frame.setContentPane(panel);
