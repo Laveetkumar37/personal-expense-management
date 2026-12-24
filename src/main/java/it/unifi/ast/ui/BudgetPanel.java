@@ -5,9 +5,9 @@ import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -18,33 +18,36 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import it.unifi.ast.model.Expense;
-import it.unifi.ast.model.Budget;
-import it.unifi.ast.service.BudgetService;
 
-public class BudgetPanel extends JPanel {
-	private final List<Expense> expenses;
+import it.unifi.ast.model.Budget;
+import it.unifi.ast.model.Expense;
+
+public class BudgetPanel extends JPanel implements BudgetView {
+
+    private static final long serialVersionUID = 1L;
+
+    private final List<Expense> expenses;
+    private final List<Budget> budgets = new ArrayList<>();
+
     private JTextField amountField;
     private JTextField monthField;
     private JComboBox<String> categoryComboBox;
+
     private JTable budgetsTable;
     private DefaultTableModel tableModel;
-    private List<Budget> budgets = new ArrayList<>();
-    private final BudgetService budgetService;
-    
-    public BudgetPanel(
-            List<Expense> expenses,
-            BudgetService budgetService) {
 
-        if (expenses == null || budgetService == null) {
+    private Runnable addBudgetListener;
+
+    public BudgetPanel(List<Expense> expenses) {
+
+        if (expenses == null) {
             throw new IllegalArgumentException(
-                "Expenses and BudgetService cannot be null"
+                "Expenses cannot be null"
             );
         }
 
         this.expenses = expenses;
-        this.budgetService = budgetService;
-        
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -53,9 +56,13 @@ public class BudgetPanel extends JPanel {
         add(titleLabel, BorderLayout.NORTH);
 
         // Budget form
-        JPanel formPanel = new JPanel(new GridLayout(4, 2, 10, 10));
+        JPanel formPanel = new JPanel(
+            new GridLayout(4, 2, 10, 10)
+        );
+
         amountField = new JTextField();
         amountField.setName("amountField");
+
         categoryComboBox = new JComboBox<>(new String[] {
             "Food",
             "Transport",
@@ -66,7 +73,9 @@ public class BudgetPanel extends JPanel {
             "Entertainment",
             "Other"
         });
+
         categoryComboBox.setName("categoryComboBox");
+
         monthField = new JTextField(YearMonth.now().toString());
         monthField.setName("monthField");
 
@@ -87,94 +96,87 @@ public class BudgetPanel extends JPanel {
 
         // Budget table
         tableModel = new DefaultTableModel(
-        	    new String[] {
-        	        "Month",
-        	        "Category",
-        	        "Budget Amount (€)",
-        	        "Total Spent (€)",
-        	        "Remaining (€)"
-        	    }, 0
-        	);
+            new String[] {
+                "Month",
+                "Category",
+                "Budget Amount (€)",
+                "Total Spent (€)",
+                "Remaining (€)"
+            }, 0
+        ) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         budgetsTable = new JTable(tableModel);
         budgetsTable.setName("budgetsTable");
 
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        JPanel centerPanel = new JPanel(
+            new BorderLayout(10, 10)
+        );
+
         centerPanel.add(formPanel, BorderLayout.NORTH);
-        centerPanel.add(new JScrollPane(budgetsTable), BorderLayout.CENTER);
+        centerPanel.add(
+            new JScrollPane(budgetsTable),
+            BorderLayout.CENTER
+        );
 
         add(centerPanel, BorderLayout.CENTER);
 
-        loadBudgets();
-        // Add budget action
+        // Delegate button action to the controller
         addBudgetButton.addActionListener(e -> {
-
-            try {
-
-                BigDecimal amount = new BigDecimal(
-                    amountField.getText().trim()
-                );
-
-                String category = (String)
-                    categoryComboBox.getSelectedItem();
-
-                YearMonth month = YearMonth.parse(
-                    monthField.getText().trim()
-                );
-
-                Budget budget = new Budget(
-                    amount, category, month
-                );
-
-             // Save budget in MySQL
-                budgetService.addBudget(budget);
-                
-                // Update the local budget list only once
-                budgets.add(budget);
-
-                // Refresh the table
-                refreshBudgets();
-
-                amountField.setText("");
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Budget added successfully!"
-                );
-
-            } catch (NumberFormatException ex) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a valid budget amount."
-                );
-
-            } catch (DateTimeParseException ex) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter the month in yyyy-MM format."
-                );
-
-            } catch (IllegalArgumentException ex) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    ex.getMessage()
-                );
-
-            } catch (RuntimeException ex) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Could not save budget: " + ex.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
+            if (addBudgetListener != null) {
+                addBudgetListener.run();
             }
         });
     }
-    public void refreshBudgets() {
+
+    @Override
+    public String getAmount() {
+        return amountField.getText().trim();
+    }
+
+    @Override
+    public String getCategory() {
+        return (String) categoryComboBox.getSelectedItem();
+    }
+
+    @Override
+    public String getMonth() {
+        return monthField.getText().trim();
+    }
+
+    @Override
+    public void setAddBudgetListener(Runnable listener) {
+        this.addBudgetListener = listener;
+    }
+
+    @Override
+    public void showAllBudgets(
+            List<Budget> budgets,
+            List<Expense> expenses) {
+
+        this.budgets.clear();
+        this.budgets.addAll(budgets);
+
+        refreshBudgets(expenses);
+    }
+
+    @Override
+    public void budgetAdded(
+            Budget budget,
+            List<Expense> expenses) {
+
+        budgets.add(budget);
+
+        refreshBudgets(expenses);
+    }
+
+    private void refreshBudgets(List<Expense> expenses) {
 
         tableModel.setRowCount(0);
 
@@ -183,7 +185,7 @@ public class BudgetPanel extends JPanel {
             BigDecimal spent = budget.calculateSpent(expenses);
 
             BigDecimal remaining =
-                    budget.calculateRemaining(expenses);
+                budget.calculateRemaining(expenses);
 
             tableModel.addRow(new Object[] {
                 budget.getMonth(),
@@ -194,21 +196,24 @@ public class BudgetPanel extends JPanel {
             });
         }
     }
-    private void loadBudgets() {
-        try {
-        	List<Budget> savedBudgets = budgetService.getAllBudgets();
-            budgets.clear();
-            budgets.addAll(savedBudgets);
 
-            refreshBudgets();
+    @Override
+    public void clearForm() {
+        amountField.setText("");
+    }
 
-        } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Could not load budgets: " + ex.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
+    @Override
+    public void showSuccess(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    @Override
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(
+            this,
+            message,
+            "Budget Error",
+            JOptionPane.ERROR_MESSAGE
+        );
     }
 }

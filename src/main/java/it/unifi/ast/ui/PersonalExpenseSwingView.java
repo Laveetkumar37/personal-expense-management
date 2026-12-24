@@ -305,7 +305,14 @@ public class PersonalExpenseSwingView extends JFrame {
             "EXPENSES");
 
         BudgetPanel budgetPanel =
-                new BudgetPanel(sharedExpenses, budgetService);
+                new BudgetPanel(sharedExpenses);
+
+        BudgetController budgetController =
+                new BudgetController(
+                        budgetPanel,
+                        budgetService,
+                        sharedExpenses
+                );
 
         mainContentPanel.add(
                 budgetPanel, "BUDGETS");
@@ -320,7 +327,7 @@ public class PersonalExpenseSwingView extends JFrame {
                 cardLayout.show(mainContentPanel, "EXPENSES"));
 
         budgetsButton.addActionListener(e -> {
-            budgetPanel.refreshBudgets();
+            budgetController.loadBudgets();
             cardLayout.show(mainContentPanel, "BUDGETS");
         });
 
