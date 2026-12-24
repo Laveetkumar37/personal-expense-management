@@ -296,9 +296,13 @@ public class PersonalExpenseSwingView extends JFrame {
         mainContentPanel.add(
                 dashboardPanel, "DASHBOARD");
 
+        ExpensesPanel expensesPanel = new ExpensesPanel(sharedExpenses);
+
+        new ExpenseController(expensesPanel, expenseService);
+
         mainContentPanel.add(
-                new ExpensesPanel(sharedExpenses, expenseService),
-                "EXPENSES");
+            expensesPanel,
+            "EXPENSES");
 
         BudgetPanel budgetPanel =
                 new BudgetPanel(sharedExpenses, budgetService);

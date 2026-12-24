@@ -1,9 +1,6 @@
 
 package it.unifi.ast.ui;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
@@ -22,8 +19,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.FlowLayout;
 import it.unifi.ast.model.Expense;
 import java.util.List;
-import it.unifi.ast.service.ExpenseService;
-public class ExpensesPanel extends JPanel {
+public class ExpensesPanel extends JPanel implements ExpenseView {
 
     private static final long serialVersionUID = 1L;
     private final List<Expense> expenses;
@@ -31,19 +27,17 @@ public class ExpensesPanel extends JPanel {
     private JTextField amountTextField;
     private JTextField dateTextField;
     private JTable expensesTable;
-    private final ExpenseService expenseService;
-    public ExpensesPanel(
-            List<Expense> expenses,
-            ExpenseService expenseService) {
+    private JComboBox<String> categoryComboBox;
+    private Runnable addExpenseListener;
+    public ExpensesPanel(List<Expense> expenses) {
 
-        if (expenses == null || expenseService == null) {
-            throw new IllegalArgumentException(
-                "Expenses and ExpenseService cannot be null"
-            );
-        }
+    	if (expenses == null) {
+    	    throw new IllegalArgumentException(
+    	        "Expenses cannot be null"
+    	    );
+    	}
 
         this.expenses = expenses;
-        this.expenseService = expenseService;
 
         setLayout(new BorderLayout());
 
@@ -148,7 +142,7 @@ public class ExpensesPanel extends JPanel {
         addExpenseFormPanel.add(
                 categoryLabel, gbc_categoryLabel);
 
-        JComboBox<String> categoryComboBox = new JComboBox<>();
+        categoryComboBox = new JComboBox<>();
         categoryComboBox.setName("categoryComboBox");
 	     // Add expense categories
 	     categoryComboBox.addItem("Food");
@@ -218,69 +212,13 @@ public class ExpensesPanel extends JPanel {
                 addExpenseButton, gbc_addExpenseButton);
 
      // Add Expense button functionality
+     // Delegate button action to the controller
         addExpenseButton.addActionListener(e -> {
-            try {
-                String description = descriptionTextField.getText().trim();
-                BigDecimal amount = new BigDecimal(
-                        amountTextField.getText().trim());
+            if (addExpenseListener != null) {
+                addExpenseListener.run();
+            }
+        });
 
-                String category = (String) categoryComboBox.getSelectedItem();
-
-                LocalDate date = LocalDate.parse(
-                        dateTextField.getText().trim());
-
-                // Create Expense object
-                Expense expense = new Expense(
-                        amount, description, date, category);
-
-             // Save expense in MySQL
-                expenseService.addExpense(expense);
-
-                // Update the shared expense list
-                expenses.add(expense);
-
-                // Add expense to table
-                DefaultTableModel model =
-                        (DefaultTableModel) expensesTable.getModel();
-
-                model.addRow(new Object[] {
-                        expense.getDate(),
-                        expense.getDescription(),
-                        expense.getCategory(),
-                        expense.getAmount()
-                });
-
-                // Clear input fields
-                descriptionTextField.setText("");
-                amountTextField.setText("");
-                dateTextField.setText("");
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Expense added successfully!");
-
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please enter a valid amount.");
-
-            } catch (DateTimeParseException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please enter the date in yyyy-MM-dd format.");
-
-            } catch (IllegalArgumentException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        ex.getMessage());
-            } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Could not save expense: " + ex.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }});
         JPanel formContainer = new JPanel(
                 new FlowLayout(FlowLayout.CENTER));
 
@@ -323,40 +261,89 @@ public class ExpensesPanel extends JPanel {
         expenseScrollPane.setViewportView(expensesTable);
 
         add(expenseTablePanel, BorderLayout.CENTER);
-        loadExpenses();
     }
 
-    private void loadExpenses() {
-        try {
-        	List<Expense> savedExpenses =
-        	        expenseService.getAllExpenses();
+    @Override
+    public String getDescription() {
+        return descriptionTextField.getText().trim();
+    }
 
-            // Update the shared expense list
-            expenses.clear();
-            expenses.addAll(savedExpenses);
+    @Override
+    public String getAmount() {
+        return amountTextField.getText().trim();
+    }
 
-            // Update the table
-            DefaultTableModel model =
-                    (DefaultTableModel) expensesTable.getModel();
+    @Override
+    public String getCategory() {
+        return (String) categoryComboBox.getSelectedItem();
+    }
 
-            model.setRowCount(0);
+    @Override
+    public String getDate() {
+        return dateTextField.getText().trim();
+    }
 
-            for (Expense expense : savedExpenses) {
-                model.addRow(new Object[] {
-                        expense.getDate(),
-                        expense.getDescription(),
-                        expense.getCategory(),
-                        expense.getAmount()
-                });
-            }
+    @Override
+    public void setAddExpenseListener(Runnable listener) {
+        this.addExpenseListener = listener;
+    }
 
-        } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Could not load expenses: " + ex.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+    @Override
+    public void showAllExpenses(List<Expense> expenses) {
+        this.expenses.clear();
+        this.expenses.addAll(expenses);
+
+        DefaultTableModel model =
+                (DefaultTableModel) expensesTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Expense expense : expenses) {
+            model.addRow(new Object[] {
+                expense.getDate(),
+                expense.getDescription(),
+                expense.getCategory(),
+                expense.getAmount()
+            });
         }
     }
-}
+
+    @Override
+    public void expenseAdded(Expense expense) {
+        expenses.add(expense);
+
+        DefaultTableModel model =
+                (DefaultTableModel) expensesTable.getModel();
+
+        model.addRow(new Object[] {
+            expense.getDate(),
+            expense.getDescription(),
+            expense.getCategory(),
+            expense.getAmount()
+        });
+    }
+
+    @Override
+    public void clearForm() {
+        descriptionTextField.setText("");
+        amountTextField.setText("");
+        dateTextField.setText("");
+    }
+
+    @Override
+    public void showSuccess(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    @Override
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(
+            this,
+            message,
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    }
+
