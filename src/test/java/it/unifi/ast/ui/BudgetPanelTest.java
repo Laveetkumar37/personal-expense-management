@@ -59,7 +59,15 @@ class BudgetPanelTest {
             )
         );
 
-        BudgetPanel panel = new BudgetPanel(expenses, budgetService);
+        // Create the View
+        BudgetPanel panel = new BudgetPanel(expenses);
+
+        // Connect the Controller to the View
+        new BudgetController(
+            panel,
+            budgetService,
+            expenses
+        );
 
         JFrame frame = new JFrame();
         frame.setContentPane(panel);
