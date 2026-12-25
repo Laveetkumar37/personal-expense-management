@@ -77,6 +77,7 @@ class ExpensesPanelTest {
         window.textBox("dateTextField").requireVisible();
         window.comboBox("categoryComboBox").requireVisible();
         window.button("addExpenseButton").requireVisible();
+        window.button("deleteExpenseButton").requireVisible();
         window.table("expensesTable").requireVisible();
     }
 
@@ -88,5 +89,12 @@ class ExpensesPanelTest {
 
         assertThat(contents[0][1]).isEqualTo("Lunch");
         assertThat(contents[0][2]).isEqualTo("Food");
+    }
+    @Test
+    void shouldReturnNullWhenNoExpenseIsSelected() {
+
+        ExpensesPanel panel = new ExpensesPanel(new ArrayList<>());
+
+        assertThat(panel.getSelectedExpenseId()).isNull();
     }
 }

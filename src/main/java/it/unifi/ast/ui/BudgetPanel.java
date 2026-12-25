@@ -28,7 +28,8 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
     private final List<Expense> expenses;
     private final List<Budget> budgets = new ArrayList<>();
-
+    private JButton deleteBudgetButton;
+    private Runnable deleteBudgetListener;
     private JTextField amountField;
     private JTextField monthField;
     private JComboBox<String> categoryComboBox;
@@ -81,6 +82,9 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
         JButton addBudgetButton = new JButton("Add Budget");
         addBudgetButton.setName("addBudgetButton");
+        
+        deleteBudgetButton = new JButton("Delete Budget");
+        deleteBudgetButton.setName("deleteBudgetButton");
 
         formPanel.add(new JLabel("Budget Amount (€):"));
         formPanel.add(amountField);
@@ -91,8 +95,8 @@ public class BudgetPanel extends JPanel implements BudgetView {
         formPanel.add(new JLabel("Month (yyyy-MM):"));
         formPanel.add(monthField);
 
-        formPanel.add(new JLabel(""));
         formPanel.add(addBudgetButton);
+        formPanel.add(deleteBudgetButton);
 
         // Budget table
         tableModel = new DefaultTableModel(
@@ -127,10 +131,16 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
         add(centerPanel, BorderLayout.CENTER);
 
-        // Delegate button action to the controller
+     // Delegate button action to the controller
         addBudgetButton.addActionListener(e -> {
             if (addBudgetListener != null) {
                 addBudgetListener.run();
+            }
+        });
+
+        deleteBudgetButton.addActionListener(e -> {
+            if (deleteBudgetListener != null) {
+                deleteBudgetListener.run();
             }
         });
     }
@@ -155,6 +165,11 @@ public class BudgetPanel extends JPanel implements BudgetView {
         this.addBudgetListener = listener;
     }
 
+    @Override
+    public void setDeleteBudgetListener(Runnable listener) {
+        this.deleteBudgetListener = listener;
+    }
+    
     @Override
     public void showAllBudgets(
             List<Budget> budgets,
@@ -196,6 +211,19 @@ public class BudgetPanel extends JPanel implements BudgetView {
             });
         }
     }
+    
+    @Override
+    public Long getSelectedBudgetId() {
+        int selectedRow = budgetsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            return null;
+        }
+
+        return budgets.get(
+            budgetsTable.convertRowIndexToModel(selectedRow)
+        ).getId();
+    }
 
     @Override
     public void clearForm() {
@@ -215,5 +243,24 @@ public class BudgetPanel extends JPanel implements BudgetView {
             "Budget Error",
             JOptionPane.ERROR_MESSAGE
         );
+    }
+    
+    @Override
+    public void budgetDeleted(Long budgetId, List<Expense> expenses) {
+        budgets.removeIf(budget -> budgetId.equals(budget.getId()));
+        refreshBudgets(expenses);
+    }
+    
+    @Override
+    public boolean confirmBudgetDeletion() {
+        int result = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to delete this budget?",
+            "Confirm Budget Deletion",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+
+        return result == JOptionPane.YES_OPTION;
     }
 }

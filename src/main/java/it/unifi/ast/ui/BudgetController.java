@@ -31,7 +31,7 @@ public class BudgetController {
         this.expenses = expenses;
 
         this.view.setAddBudgetListener(this::addBudget);
-
+        this.view.setDeleteBudgetListener(this::deleteBudget);
         loadBudgets();
     }
 
@@ -66,6 +66,35 @@ public class BudgetController {
 
         } catch (RuntimeException e) {
             view.showError("Could not load budgets: " + e.getMessage());
+        }
+    }
+    public void deleteBudget() {
+        try {
+            Long budgetId = view.getSelectedBudgetId();
+
+            if (budgetId == null) {
+                view.showError("Please select a budget to delete.");
+                return;
+            }
+
+            boolean confirmed = view.confirmBudgetDeletion();
+
+            if (!confirmed) {
+                return;
+            }
+
+            boolean deleted = budgetService.deleteBudget(budgetId);
+
+            if (!deleted) {
+                view.showError("Could not delete budget.");
+                return;
+            }
+
+            view.budgetDeleted(budgetId, expenses);
+            view.showSuccess("Budget deleted successfully!");
+
+        } catch (RuntimeException e) {
+            view.showError("Could not delete budget: " + e.getMessage());
         }
     }
 }

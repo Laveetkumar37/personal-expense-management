@@ -27,7 +27,7 @@ public class ExpenseController {
         this.expenseService = expenseService;
 
         this.view.setAddExpenseListener(this::addExpense);
-
+        this.view.setDeleteExpenseListener(this::deleteExpense);
         loadExpenses();
     }
 
@@ -66,6 +66,36 @@ public class ExpenseController {
 
         } catch (RuntimeException e) {
             view.showError(e.getMessage());
+        }
+    }
+    
+    public void deleteExpense() {
+        try {
+            Long expenseId = view.getSelectedExpenseId();
+
+            if (expenseId == null) {
+                view.showError("Please select an expense to delete.");
+                return;
+            }
+
+            boolean confirmed = view.confirmExpenseDeletion();
+
+            if (!confirmed) {
+                return;
+            }
+
+            boolean deleted = expenseService.deleteExpense(expenseId);
+
+            if (!deleted) {
+                view.showError("Could not delete expense.");
+                return;
+            }
+
+            view.expenseDeleted(expenseId);
+            view.showSuccess("Expense deleted successfully!");
+
+        } catch (RuntimeException e) {
+            view.showError("Could not delete expense: " + e.getMessage());
         }
     }
 }
