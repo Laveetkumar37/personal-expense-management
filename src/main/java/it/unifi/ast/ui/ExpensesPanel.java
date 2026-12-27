@@ -20,7 +20,9 @@ import java.awt.FlowLayout;
 import it.unifi.ast.model.Expense;
 import java.util.List;
 public class ExpensesPanel extends JPanel implements ExpenseView {
-
+	
+	private JButton deleteExpenseButton;
+	private Runnable deleteExpenseListener;
     private static final long serialVersionUID = 1L;
     private final List<Expense> expenses;
     private JTextField descriptionTextField;
@@ -199,6 +201,10 @@ public class ExpensesPanel extends JPanel implements ExpenseView {
         JButton addExpenseButton =
                 new JButton("Add Expense");
         addExpenseButton.setName("addExpenseButton");
+        
+        deleteExpenseButton = new JButton("Delete Expense");
+        deleteExpenseButton.setName("deleteExpenseButton");
+        
         GridBagConstraints gbc_addExpenseButton =
                 new GridBagConstraints();
         gbc_addExpenseButton.anchor =
@@ -208,14 +214,30 @@ public class ExpensesPanel extends JPanel implements ExpenseView {
         gbc_addExpenseButton.gridx = 1;
         gbc_addExpenseButton.gridy = 4;
 
-        addExpenseFormPanel.add(
-                addExpenseButton, gbc_addExpenseButton);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+
+        buttonPanel.add(addExpenseButton);
+        buttonPanel.add(deleteExpenseButton);
+
+        GridBagConstraints gbc_buttonPanel = new GridBagConstraints();
+        gbc_buttonPanel.gridx = 1;
+        gbc_buttonPanel.gridy = 4;
+        gbc_buttonPanel.anchor = GridBagConstraints.CENTER;
+        gbc_buttonPanel.insets = new Insets(5, 0, 5, 0);
+
+        addExpenseFormPanel.add(buttonPanel, gbc_buttonPanel);
 
      // Add Expense button functionality
      // Delegate button action to the controller
         addExpenseButton.addActionListener(e -> {
             if (addExpenseListener != null) {
                 addExpenseListener.run();
+            }
+        });
+        
+        deleteExpenseButton.addActionListener(e -> {
+            if (deleteExpenseListener != null) {
+                deleteExpenseListener.run();
             }
         });
 
@@ -287,7 +309,61 @@ public class ExpensesPanel extends JPanel implements ExpenseView {
     public void setAddExpenseListener(Runnable listener) {
         this.addExpenseListener = listener;
     }
+    
+    @Override
+    public void setDeleteExpenseListener(Runnable listener) {
+        this.deleteExpenseListener = listener;
+    }
+    
+    @Override
+    public Long getSelectedExpenseId() {
+        int selectedRow = expensesTable.getSelectedRow();
 
+        if (selectedRow == -1) {
+            return null;
+        }
+
+        int modelRow = expensesTable.convertRowIndexToModel(selectedRow);
+
+        return expenses.get(modelRow).getId();
+    }
+    
+    @Override
+    public boolean confirmExpenseDeletion() {
+        int result = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to delete this expense?",
+            "Confirm Expense Deletion",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+
+        return result == JOptionPane.YES_OPTION;
+    }
+    
+    
+    @Override
+    public void expenseDeleted(Long expenseId) {
+
+        expenses.removeIf(expense ->
+            expenseId.equals(expense.getId())
+        );
+
+        DefaultTableModel model =
+            (DefaultTableModel) expensesTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Expense expense : expenses) {
+            model.addRow(new Object[] {
+                expense.getDate(),
+                expense.getDescription(),
+                expense.getCategory(),
+                expense.getAmount()
+            });
+        }
+    }
+    
     @Override
     public void showAllExpenses(List<Expense> expenses) {
         this.expenses.clear();
@@ -344,6 +420,4 @@ public class ExpensesPanel extends JPanel implements ExpenseView {
             JOptionPane.ERROR_MESSAGE
         );
     }
-
-    }
-
+}

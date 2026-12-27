@@ -52,11 +52,10 @@ public final class JpaUtil {
     }
 
     public static synchronized void close() {
-
-        if (entityManagerFactory != null
-                && entityManagerFactory.isOpen()) {
-
-            entityManagerFactory.close();
+        if (entityManagerFactory != null) {
+            if (entityManagerFactory.isOpen()) {
+                entityManagerFactory.close();
+            }
             entityManagerFactory = null;
         }
     }

@@ -25,7 +25,8 @@ import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.service.BudgetService;
 import it.unifi.ast.service.ExpenseService;
-
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 class PersonalExpenseSwingViewTest {
 
     private Robot robot;
@@ -137,6 +138,27 @@ class PersonalExpenseSwingViewTest {
         window.button("dashboardButton").click();
 
         window.label(JLabelMatcher.withText("Dashboard Overview"))
+            .requireVisible();
+    }
+    @Test
+    void shouldInitializeApplicationUsingDefaultConstructor() {
+        PersonalExpenseSwingView frame = new PersonalExpenseSwingView();
+
+        try {
+            assertThat(frame).isNotNull();
+            assertThat(frame.getTitle())
+                .isEqualTo("Personal Expense and Budget Management System");
+        } finally {
+            frame.dispose();
+        }
+    }
+    @Test
+    void shouldLoadBudgetsWhenBudgetButtonIsClicked() {
+        window.button("budgetsButton").click();
+
+        verify(budgetService, times(2)).getAllBudgets();
+
+        window.label(JLabelMatcher.withText("Manage Budgets"))
             .requireVisible();
     }
 }
