@@ -11,3 +11,8 @@ target/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local Eclipse library files and accidental empty file
+/com.jgoodies.common_1.8.1.v20240327-0800.jar
+/com.jgoodies.forms_1.9.0.v20240327-0800.jar
+/mvn
