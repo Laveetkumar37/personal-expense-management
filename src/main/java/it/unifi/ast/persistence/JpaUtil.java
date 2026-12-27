@@ -27,7 +27,8 @@ public final class JpaUtil {
 
             String databaseUrl = System.getProperty("DB_URL");
 
-            if (username == null || password == null) {
+            if (username == null || username.isBlank()
+                    || password == null || password.isBlank()) {
                 throw new IllegalStateException(
                         "Database environment variables are missing.");
             }
