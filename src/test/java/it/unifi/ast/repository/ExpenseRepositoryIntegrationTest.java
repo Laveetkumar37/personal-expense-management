@@ -1,6 +1,8 @@
 package it.unifi.ast.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,12 +25,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class ExpenseRepositoryIntegrationTest {
 
-    @Container
-    private static final MySQLContainer<?> MYSQL =
-            new MySQLContainer<>("mysql:8.4")
-                    .withDatabaseName("expense_test_db")
-                    .withUsername("testuser")
-                    .withPassword("testpass");
+	@Container
+	private static final MySQLContainer<?> MYSQL =
+	        new MySQLContainer<>("mysql:8.4")
+	                .withDatabaseName("expense_test_db")
+	                .withUsername("testuser")
+	                .withPassword("testpass")
+	.withCommand("--log-bin-trust-function-creators=1");
 
     private final JpaExpenseRepository repository = new JpaExpenseRepository();
 
@@ -131,5 +134,49 @@ void shouldReturnFalseWhenExpenseDoesNotExist() {
 
     assertFalse(deleted);
 }
+@Test
+void shouldHandleDatabaseExceptionWhenSavingExpense() {
+    Expense expense = new Expense(
+        new BigDecimal("25.50"),
+        "X".repeat(300),
+        LocalDate.now(),
+        "Food"
+    );
 
+    assertThrows(
+        RuntimeException.class,
+        () -> repository.save(expense)
+    );
+}
+@Test
+void shouldHandleDatabaseExceptionWhenDeletingExpense() throws Exception {
+    Expense saved = repository.save(createExpense());
+
+    try {
+        try (var connection = MYSQL.createConnection("");
+             var statement = connection.createStatement()) {
+
+            statement.execute(
+                "CREATE TRIGGER reject_expense_delete " +
+                "BEFORE DELETE ON expenses " +
+                "FOR EACH ROW SIGNAL SQLSTATE '45000' " +
+                "SET MESSAGE_TEXT = 'Delete rejected for testing'"
+            );
+        }
+
+        assertThrows(
+            RuntimeException.class,
+            () -> repository.deleteById(saved.getId())
+        );
+
+    } finally {
+        try (var connection = MYSQL.createConnection("");
+             var statement = connection.createStatement()) {
+
+            statement.execute(
+                "DROP TRIGGER IF EXISTS reject_expense_delete"
+            );
+        }
+    }
+}
 }

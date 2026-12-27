@@ -157,4 +157,52 @@ class ExpenseControllerTest {
         verify(view, never()).expenseDeleted(anyLong());
         verify(view, never()).showSuccess(anyString());
     }
+    @Test
+    void shouldDisplayErrorWhenLoadingExpensesFails() {
+
+        when(expenseService.getAllExpenses())
+                .thenThrow(new RuntimeException("Database unavailable"));
+
+        clearInvocations(view);
+
+        new ExpenseController(view, expenseService);
+
+        verify(view).showError("Database unavailable");
+
+        verify(view, never()).showAllExpenses(anyList());
+    }
+    
+    @Test
+    void shouldRejectNullDependencies() {
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ExpenseController(null, expenseService)
+        );
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ExpenseController(view, null)
+        );
+    }
+    @Test
+    void shouldDisplayErrorWhenExpenseDeletionThrowsException() {
+
+        Long expenseId = 1L;
+
+        when(view.getSelectedExpenseId()).thenReturn(expenseId);
+        when(view.confirmExpenseDeletion()).thenReturn(true);
+
+        when(expenseService.deleteExpense(expenseId))
+                .thenThrow(new RuntimeException("Database unavailable"));
+
+        controller.deleteExpense();
+
+        verify(view).showError(
+                "Could not delete expense: Database unavailable"
+        );
+
+        verify(view, never()).expenseDeleted(anyLong());
+        verify(view, never()).showSuccess(anyString());
+    }
 }
