@@ -190,12 +190,14 @@ class ExpensesPanelTest {
         assertThat(window.table("expensesTable").rowCount()).isEqualTo(1);
     }
     @Test
-    void shouldCallAddExpenseListenerWhenButtonIsClicked() {
+    void shouldCallAddExpenseListenerWhenButtonIsClicked() throws Exception {
         AtomicInteger counter = new AtomicInteger(0);
 
         panel.setAddExpenseListener(counter::incrementAndGet);
 
-        window.button("addExpenseButton").click();
+        var addButton = window.button("addExpenseButton").target();
+
+        SwingUtilities.invokeAndWait(addButton::doClick);
 
         assertThat(counter.get()).isEqualTo(1);
     }
