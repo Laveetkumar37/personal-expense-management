@@ -206,6 +206,7 @@ class ExpensesPanelTest {
         panel.setDeleteExpenseListener(counter::incrementAndGet);
 
         window.button("deleteExpenseButton").click();
+        robot.waitForIdle();
 
         assertThat(counter.get()).isEqualTo(1);
     }
