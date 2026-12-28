@@ -200,13 +200,14 @@ class ExpensesPanelTest {
         assertThat(counter.get()).isEqualTo(1);
     }
     @Test
-    void shouldCallDeleteExpenseListenerWhenButtonIsClicked() {
+    void shouldCallDeleteExpenseListenerWhenButtonIsClicked() throws Exception {
         AtomicInteger counter = new AtomicInteger(0);
 
         panel.setDeleteExpenseListener(counter::incrementAndGet);
 
-        window.button("deleteExpenseButton").click();
-        robot.waitForIdle();
+        var deleteButton = window.button("deleteExpenseButton").target();
+
+        SwingUtilities.invokeAndWait(deleteButton::doClick);
 
         assertThat(counter.get()).isEqualTo(1);
     }
