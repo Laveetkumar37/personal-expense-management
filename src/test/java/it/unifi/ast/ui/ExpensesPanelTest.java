@@ -1,5 +1,6 @@
 
 package it.unifi.ast.ui;
+
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -28,33 +29,30 @@ import javax.swing.JDialog;
 import org.assertj.swing.core.GenericTypeMatcher;
 import org.assertj.swing.finder.WindowFinder;
 import java.awt.Window;
+
 class ExpensesPanelTest {
 
     private Robot robot;
     private FrameFixture window;
     private ExpenseService expenseService;
     private ExpensesPanel panel;
+
     @BeforeEach
     void setUp() {
         robot = BasicRobot.robotWithNewAwtHierarchy();
 
         expenseService = mock(ExpenseService.class);
 
-        List<Expense> savedExpenses = List.of(
-            new Expense(
-                new BigDecimal("25.50"),
-                "Lunch",
-                LocalDate.of(2026, 12, 10),
-                "Food"
-            )
-        );
+        List<Expense> savedExpenses = List
+                .of(new Expense(new BigDecimal("25.50"), "Lunch", LocalDate.of(2026, 12, 10), "Food"));
 
-        when(expenseService.getAllExpenses())
-            .thenReturn(savedExpenses);
+        when(expenseService.getAllExpenses()).thenReturn(savedExpenses);
 
         panel = new ExpensesPanel(new ArrayList<>());
 
-        new ExpenseController(panel, expenseService);
+        ExpenseController controller = new ExpenseController(panel, expenseService);
+
+        controller.loadExpenses();
 
         JFrame frame = new JFrame();
         frame.setContentPane(panel);
@@ -94,6 +92,7 @@ class ExpensesPanelTest {
         assertThat(contents[0][1]).isEqualTo("Lunch");
         assertThat(contents[0][2]).isEqualTo("Food");
     }
+
     @Test
     void shouldReturnNullWhenNoExpenseIsSelected() {
 
@@ -101,11 +100,12 @@ class ExpensesPanelTest {
 
         assertThat(panel.getSelectedExpenseId()).isNull();
     }
+
     @Test
     void shouldReturnFormValues() {
-        window.textBox("descriptionTextField").enterText("Groceries");
-        window.textBox("amountTextField").enterText("45.50");
-        window.textBox("dateTextField").enterText("2026-12-26");
+        window.textBox("descriptionTextField").setText("Groceries");
+        window.textBox("amountTextField").setText("45.50");
+        window.textBox("dateTextField").setText("2026-12-26");
         window.comboBox("categoryComboBox").selectItem("Food");
 
         assertThat(panel.getDescription()).isEqualTo("Groceries");
@@ -113,6 +113,7 @@ class ExpensesPanelTest {
         assertThat(panel.getDate()).isEqualTo("2026-12-26");
         assertThat(panel.getCategory()).isEqualTo("Food");
     }
+
     @Test
     void shouldClearFormFields() {
         window.textBox("descriptionTextField").enterText("Groceries");
@@ -125,20 +126,16 @@ class ExpensesPanelTest {
         assertThat(panel.getAmount()).isEmpty();
         assertThat(panel.getDate()).isEmpty();
     }
+
     @Test
     void shouldAddExpenseToTable() {
-        Expense expense = new Expense(
-                new BigDecimal("45.50"),
-                "Groceries",
-                LocalDate.of(2026, 12, 26),
-                "Food"
-        );
+        Expense expense = new Expense(new BigDecimal("45.50"), "Groceries", LocalDate.of(2026, 12, 26), "Food");
 
         panel.expenseAdded(expense);
 
-        assertThat(window.table("expensesTable")
-                .contents()[1][1]).isEqualTo("Groceries");
+        assertThat(window.table("expensesTable").contents()[1][1]).isEqualTo("Groceries");
     }
+
     @Test
     void shouldDeleteExpenseFromTable() throws Exception {
         Expense expense = panelExpenseForDeletion();
@@ -147,13 +144,9 @@ class ExpensesPanelTest {
 
         assertThat(window.table("expensesTable").rowCount()).isZero();
     }
+
     private Expense panelExpenseForDeletion() throws Exception {
-        Expense expense = new Expense(
-                new BigDecimal("25.50"),
-                "Lunch",
-                LocalDate.of(2026, 12, 10),
-                "Food"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Lunch", LocalDate.of(2026, 12, 10), "Food");
 
         Field idField = Expense.class.getDeclaredField("id");
         idField.setAccessible(true);
@@ -163,12 +156,13 @@ class ExpensesPanelTest {
 
         return expense;
     }
+
     @Test
     void shouldThrowExceptionWhenExpensesListIsNull() {
-        assertThatThrownBy(() -> new ExpensesPanel(null))
-                .isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> new ExpensesPanel(null)).isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Expenses cannot be null");
     }
+
     @Test
     void shouldReturnSelectedExpenseId() throws Exception {
         panelExpenseForDeletion();
@@ -177,18 +171,21 @@ class ExpensesPanelTest {
 
         assertThat(panel.getSelectedExpenseId()).isEqualTo(1L);
     }
+
     @Test
     void shouldClearTableWhenNoExpensesAreAvailable() throws Exception {
         SwingUtilities.invokeAndWait(() -> panel.showAllExpenses(List.of()));
 
         assertThat(window.table("expensesTable").rowCount()).isZero();
     }
+
     @Test
     void shouldKeepExpensesWhenDeletedIdDoesNotMatch() throws Exception {
         SwingUtilities.invokeAndWait(() -> panel.expenseDeleted(-1L));
 
         assertThat(window.table("expensesTable").rowCount()).isEqualTo(1);
     }
+
     @Test
     void shouldCallAddExpenseListenerWhenButtonIsClicked() throws Exception {
         AtomicInteger counter = new AtomicInteger(0);
@@ -201,6 +198,7 @@ class ExpensesPanelTest {
 
         assertThat(counter.get()).isEqualTo(1);
     }
+
     @Test
     void shouldCallDeleteExpenseListenerWhenButtonIsClicked() throws Exception {
         AtomicInteger counter = new AtomicInteger(0);
@@ -213,6 +211,7 @@ class ExpensesPanelTest {
 
         assertThat(counter.get()).isEqualTo(1);
     }
+
     @Test
     void shouldNotFailWhenDeleteExpenseListenerIsNull() {
         panel.setDeleteExpenseListener(null);
@@ -221,6 +220,7 @@ class ExpensesPanelTest {
 
         assertThat(window.button("deleteExpenseButton").isEnabled()).isTrue();
     }
+
     @Test
     void shouldNotFailWhenAddExpenseListenerIsNull() {
         panel.setAddExpenseListener(null);
@@ -229,25 +229,21 @@ class ExpensesPanelTest {
 
         assertThat(window.button("addExpenseButton").isEnabled()).isTrue();
     }
+
     @Test
     void shouldReturnTrueWhenExpenseDeletionIsConfirmed() throws Exception {
         AtomicReference<Boolean> result = new AtomicReference<>();
 
-        Thread dialogThread = new Thread(
-                () -> result.set(panel.confirmExpenseDeletion())
-        );
+        Thread dialogThread = new Thread(() -> result.set(panel.confirmExpenseDeletion()));
 
         dialogThread.start();
 
-        DialogFixture dialog = WindowFinder.findDialog(
-                new GenericTypeMatcher<JDialog>(JDialog.class) {
-                    @Override
-                    protected boolean isMatching(JDialog candidate) {
-                        return "Confirm Expense Deletion".equals(candidate.getTitle())
-                                && candidate.isShowing();
-                    }
-                }
-        ).withTimeout(5000).using(robot);
+        DialogFixture dialog = WindowFinder.findDialog(new GenericTypeMatcher<JDialog>(JDialog.class) {
+            @Override
+            protected boolean isMatching(JDialog candidate) {
+                return "Confirm Expense Deletion".equals(candidate.getTitle()) && candidate.isShowing();
+            }
+        }).withTimeout(5000).using(robot);
 
         dialog.button(JButtonMatcher.withText("Yes")).click();
 
@@ -255,25 +251,21 @@ class ExpensesPanelTest {
 
         assertThat(result.get()).isTrue();
     }
+
     @Test
     void shouldReturnFalseWhenExpenseDeletionIsCancelled() throws Exception {
         AtomicReference<Boolean> result = new AtomicReference<>();
 
-        Thread dialogThread = new Thread(
-                () -> result.set(panel.confirmExpenseDeletion())
-        );
+        Thread dialogThread = new Thread(() -> result.set(panel.confirmExpenseDeletion()));
 
         dialogThread.start();
 
-        DialogFixture dialog = WindowFinder.findDialog(
-                new GenericTypeMatcher<JDialog>(JDialog.class) {
-                    @Override
-                    protected boolean isMatching(JDialog candidate) {
-                        return "Confirm Expense Deletion".equals(candidate.getTitle())
-                                && candidate.isShowing();
-                    }
-                }
-        ).withTimeout(5000).using(robot);
+        DialogFixture dialog = WindowFinder.findDialog(new GenericTypeMatcher<JDialog>(JDialog.class) {
+            @Override
+            protected boolean isMatching(JDialog candidate) {
+                return "Confirm Expense Deletion".equals(candidate.getTitle()) && candidate.isShowing();
+            }
+        }).withTimeout(5000).using(robot);
 
         dialog.button(JButtonMatcher.withText("No")).click();
 
@@ -281,6 +273,7 @@ class ExpensesPanelTest {
 
         assertThat(result.get()).isFalse();
     }
+
     @Test
     void shouldDisplaySuccessMessage() {
         Thread dialogThread = new Thread(() -> {
@@ -303,6 +296,7 @@ class ExpensesPanelTest {
 
         assertThat(dialogThread.isAlive()).isFalse();
     }
+
     @Test
     void shouldDisplayErrorMessage() {
         Thread dialogThread = new Thread(() -> {

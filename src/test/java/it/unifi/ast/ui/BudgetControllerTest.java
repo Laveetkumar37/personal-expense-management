@@ -27,14 +27,15 @@ class BudgetControllerTest {
         budgetService = mock(BudgetService.class);
         expenses = new ArrayList<>();
 
-        when(budgetService.getAllBudgets())
-                .thenReturn(new ArrayList<>());
+        when(budgetService.getAllBudgets()).thenReturn(new ArrayList<>());
     }
 
     @Test
-    void shouldLoadBudgetsWhenControllerIsCreated() {
+    void shouldLoadBudgetsWhenLoadBudgetsIsCalled() {
 
-        new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
+
+        controller.loadBudgets();
 
         verify(view).setAddBudgetListener(any(Runnable.class));
         verify(budgetService).getAllBudgets();
@@ -44,8 +45,7 @@ class BudgetControllerTest {
     @Test
     void shouldAddValidBudgetSuccessfully() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         when(view.getAmount()).thenReturn("250.00");
         when(view.getCategory()).thenReturn("Food");
@@ -62,8 +62,7 @@ class BudgetControllerTest {
     @Test
     void shouldRejectInvalidAmount() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         when(view.getAmount()).thenReturn("invalid");
 
@@ -76,15 +75,13 @@ class BudgetControllerTest {
     @Test
     void shouldDisplayErrorWhenServiceFails() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         when(view.getAmount()).thenReturn("250.00");
         when(view.getCategory()).thenReturn("Food");
         when(view.getMonth()).thenReturn("2026-12");
 
-        doThrow(new RuntimeException("Database unavailable"))
-                .when(budgetService).addBudget(any(Budget.class));
+        doThrow(new RuntimeException("Database unavailable")).when(budgetService).addBudget(any(Budget.class));
 
         controller.addBudget();
 
@@ -92,31 +89,27 @@ class BudgetControllerTest {
         verify(view, never()).clearForm();
         verify(view, never()).showSuccess(anyString());
     }
-    
+
     @Test
     void shouldDisplayErrorWhenNoBudgetIsSelected() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         when(view.getSelectedBudgetId()).thenReturn(null);
 
         controller.deleteBudget();
 
-        verify(view).showError(
-                "Please select a budget to delete."
-        );
+        verify(view).showError("Please select a budget to delete.");
 
         verify(view, never()).confirmBudgetDeletion();
 
         verify(budgetService, never()).deleteBudget(anyLong());
     }
-    
+
     @Test
     void shouldNotDeleteBudgetWhenUserCancels() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         Long budgetId = 1L;
 
@@ -132,12 +125,11 @@ class BudgetControllerTest {
         verify(view, never()).budgetDeleted(anyLong(), anyList());
         verify(view, never()).showSuccess(anyString());
     }
-    
+
     @Test
     void shouldDeleteBudgetSuccessfully() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         Long budgetId = 1L;
 
@@ -153,12 +145,11 @@ class BudgetControllerTest {
 
         verify(view).showSuccess("Budget deleted successfully!");
     }
-    
+
     @Test
     void shouldDisplayErrorWhenBudgetDeletionFails() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         Long budgetId = 1L;
 
@@ -175,58 +166,46 @@ class BudgetControllerTest {
         verify(view, never()).budgetDeleted(anyLong(), anyList());
         verify(view, never()).showSuccess(anyString());
     }
-    
+
     @Test
     void shouldRejectNullDependencies() {
 
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new BudgetController(null, budgetService, expenses)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new BudgetController(null, budgetService, expenses));
 
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new BudgetController(view, null, expenses)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new BudgetController(view, null, expenses));
 
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new BudgetController(view, budgetService, null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new BudgetController(view, budgetService, null));
     }
+
     @Test
     void shouldDisplayErrorWhenLoadingBudgetsFails() {
 
-        when(budgetService.getAllBudgets())
-                .thenThrow(new RuntimeException("Database unavailable"));
+        when(budgetService.getAllBudgets()).thenThrow(new RuntimeException("Database unavailable"));
 
-        new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
-        verify(view).showError(
-                "Could not load budgets: Database unavailable"
-        );
+        controller.loadBudgets();
+
+        verify(view).showError("Could not load budgets: Database unavailable");
 
         verify(view, never()).showAllBudgets(anyList(), same(expenses));
     }
+
     @Test
     void shouldDisplayErrorWhenBudgetDeletionThrowsException() {
 
-        BudgetController controller =
-                new BudgetController(view, budgetService, expenses);
+        BudgetController controller = new BudgetController(view, budgetService, expenses);
 
         Long budgetId = 1L;
 
         when(view.getSelectedBudgetId()).thenReturn(budgetId);
         when(view.confirmBudgetDeletion()).thenReturn(true);
 
-        when(budgetService.deleteBudget(budgetId))
-                .thenThrow(new RuntimeException("Database unavailable"));
+        when(budgetService.deleteBudget(budgetId)).thenThrow(new RuntimeException("Database unavailable"));
 
         controller.deleteBudget();
 
-        verify(view).showError(
-                "Could not delete budget: Database unavailable"
-        );
+        verify(view).showError("Could not delete budget: Database unavailable");
 
         verify(view, never()).budgetDeleted(anyLong(), anyList());
         verify(view, never()).showSuccess(anyString());

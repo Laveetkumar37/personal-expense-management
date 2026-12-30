@@ -4,12 +4,12 @@ package it.unifi.ast.ui;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
+import static org.mockito.Mockito.verify;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-
+import static org.mockito.Mockito.clearInvocations;
 import org.assertj.swing.core.BasicRobot;
 import org.assertj.swing.core.Robot;
 import org.assertj.swing.core.matcher.JLabelMatcher;
@@ -17,11 +17,18 @@ import org.assertj.swing.fixture.FrameFixture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import javax.swing.SwingUtilities;
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.service.BudgetService;
 import it.unifi.ast.service.ExpenseService;
+import static org.mockito.Mockito.times;
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import java.awt.AWTEvent;
+import java.awt.EventQueue;
+import java.awt.Toolkit;
 
 class PersonalExpenseSwingViewTest {
 
@@ -126,5 +133,123 @@ class PersonalExpenseSwingViewTest {
     @Test
     void shouldSetCorrectApplicationTitle() {
         assertThat(window.target().getTitle()).isEqualTo("Personal Expense and Budget Management System");
+    }
+
+    @Test
+    void shouldReloadDashboardWhenDashboardButtonIsClicked() {
+        window.button("expensesButton").click();
+
+        window.button("dashboardButton").click();
+
+        verify(expenseService, org.mockito.Mockito.atLeast(2)).getAllExpenses();
+
+        verify(budgetService, org.mockito.Mockito.atLeast(2)).getAllBudgets();
+    }
+
+    @Test
+    void shouldReloadBudgetsWhenBudgetButtonIsClicked() throws Exception {
+        clearInvocations(budgetService);
+
+        SwingUtilities.invokeAndWait(() -> window.button("budgetsButton").target().doClick());
+
+        verify(budgetService, times(1)).getAllBudgets();
+    }
+
+    @Test
+    void shouldCreateWindowUsingGuiceInjector() {
+        Injector injector = Guice.createInjector(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(ExpenseService.class).toInstance(expenseService);
+                bind(BudgetService.class).toInstance(budgetService);
+            }
+        });
+
+        PersonalExpenseSwingView frame = new PersonalExpenseSwingView(injector);
+
+        assertThat(frame.getTitle()).isEqualTo("Personal Expense and Budget Management System");
+
+        frame.dispose();
+    }
+
+    @Test
+    void shouldLaunchApplicationUsingProvidedView() throws Exception {
+        PersonalExpenseSwingView[] frame = new PersonalExpenseSwingView[1];
+
+        SwingUtilities.invokeAndWait(() -> {
+            PersonalExpenseSwingView.launchApplication(() -> {
+                frame[0] = new PersonalExpenseSwingView(expenseService, budgetService);
+                return frame[0];
+            });
+
+            assertThat(frame[0]).isNotNull();
+            assertThat(frame[0].isVisible()).isTrue();
+
+            frame[0].dispose();
+        });
+    }
+
+    @Test
+    void shouldHandleExceptionWhenLaunchingApplication() {
+        PersonalExpenseSwingView.launchApplication(() -> {
+            throw new RuntimeException("Test startup failure");
+        });
+    }
+
+    @Test
+    void shouldCreateGuiceInjector() {
+        Injector injector = PersonalExpenseSwingView.createInjector();
+
+        assertThat(injector).isNotNull();
+        assertThat(injector.getInstance(ExpenseService.class)).isNotNull();
+        assertThat(injector.getInstance(BudgetService.class)).isNotNull();
+    }
+
+    @Test
+    void shouldScheduleApplicationStartup() {
+        Runnable[] scheduledTask = new Runnable[1];
+
+        PersonalExpenseSwingView.scheduleStartup(task -> scheduledTask[0] = task, () -> null);
+
+        assertThat(scheduledTask[0]).isNotNull();
+
+        scheduledTask[0].run();
+    }
+
+    @Test
+    void shouldCreateViewUsingDefaultConstructor() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            PersonalExpenseSwingView view = new PersonalExpenseSwingView();
+
+            assertThat(view.getTitle()).isEqualTo("Personal Expense and Budget Management System");
+
+            view.dispose();
+        });
+    }
+
+    @Test
+    void shouldScheduleStartupWhenMainIsCalled() {
+
+        class CapturingEventQueue extends EventQueue {
+            void restoreQueue() {
+                pop();
+            }
+
+            @Override
+            public void postEvent(AWTEvent event) {
+                // Capture without executing the event.
+            }
+        }
+
+        CapturingEventQueue capturingQueue = new CapturingEventQueue();
+
+        Toolkit.getDefaultToolkit().getSystemEventQueue().push(capturingQueue);
+
+        try {
+            PersonalExpenseSwingView.main(new String[0]);
+        } finally {
+            capturingQueue.restoreQueue();
+        }
+
     }
 }

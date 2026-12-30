@@ -28,7 +28,7 @@ public class ExpenseController {
 
         this.view.setAddExpenseListener(this::addExpense);
         this.view.setDeleteExpenseListener(this::deleteExpense);
-        loadExpenses();
+//        loadExpenses();
     }
 
     public void addExpense() {

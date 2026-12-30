@@ -7,7 +7,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Query;
 
-import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 class JpaConnectionCheckTest {
@@ -76,7 +75,7 @@ class JpaConnectionCheckTest {
         }
     }
     @Test
-    void shouldNotCloseEntityManagerWhenAlreadyClosed() {
+    void shouldCloseEntityManagerWhenLeavingTryWithResources() {
         EntityManagerFactory factory = mock(EntityManagerFactory.class);
         EntityManager entityManager = mock(EntityManager.class);
         Query query = mock(Query.class);
@@ -93,7 +92,7 @@ class JpaConnectionCheckTest {
 
             JpaConnectionCheck.main(new String[] {});
 
-            verify(entityManager, never()).close();
+            verify(entityManager).close();
             mockedJpaUtil.verify(JpaUtil::close);
         }
     }

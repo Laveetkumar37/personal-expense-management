@@ -27,50 +27,35 @@ import it.unifi.ast.model.Expense;
 import it.unifi.ast.service.BudgetService;
 import java.lang.reflect.Field;
 import javax.swing.JTable;
+
 class BudgetPanelTest {
 
     private Robot robot;
     private FrameFixture window;
     private BudgetService budgetService;
     private BudgetPanel panel;
-    
+
     @BeforeEach
     void setUp() {
         robot = BasicRobot.robotWithNewAwtHierarchy();
 
         budgetService = mock(BudgetService.class);
 
-        List<Budget> savedBudgets = List.of(
-            new Budget(
-                new BigDecimal("100.00"),
-                "Food",
-                YearMonth.of(2026, 12)
-            )
-        );
+        List<Budget> savedBudgets = List.of(new Budget(new BigDecimal("100.00"), "Food", YearMonth.of(2026, 12)));
 
-        when(budgetService.getAllBudgets())
-            .thenReturn(savedBudgets);
+        when(budgetService.getAllBudgets()).thenReturn(savedBudgets);
 
         List<Expense> expenses = new ArrayList<>();
 
-        expenses.add(
-            new Expense(
-                new BigDecimal("25.50"),
-                "Lunch",
-                LocalDate.of(2026, 12, 10),
-                "Food"
-            )
-        );
+        expenses.add(new Expense(new BigDecimal("25.50"), "Lunch", LocalDate.of(2026, 12, 10), "Food"));
 
         // Create the View
         panel = new BudgetPanel(expenses);
 
         // Connect the Controller to the View
-        new BudgetController(
-            panel,
-            budgetService,
-            expenses
-        );
+        BudgetController controller = new BudgetController(panel, budgetService, expenses);
+
+        controller.loadBudgets();
 
         JFrame frame = new JFrame();
         frame.setContentPane(panel);
@@ -91,8 +76,7 @@ class BudgetPanelTest {
 
     @Test
     void shouldDisplayBudgetPanel() {
-        window.label(JLabelMatcher.withText("Manage Budgets"))
-            .requireVisible();
+        window.label(JLabelMatcher.withText("Manage Budgets")).requireVisible();
 
         window.textBox("amountField").requireVisible();
         window.textBox("monthField").requireVisible();
@@ -112,20 +96,18 @@ class BudgetPanelTest {
         assertThat(contents[0][3]).isEqualTo("25.50");
         assertThat(contents[0][4]).isEqualTo("74.50");
     }
+
     @Test
     void shouldReturnNullWhenNoBudgetIsSelected() {
         assertThat(panel.getSelectedBudgetId()).isNull();
     }
+
     @Test
     void shouldReturnSelectedBudgetId() throws Exception {
         Field idField = Budget.class.getDeclaredField("id");
         idField.setAccessible(true);
 
-        Budget budget = new Budget(
-            new BigDecimal("100.00"),
-            "Food",
-            YearMonth.of(2026, 12)
-        );
+        Budget budget = new Budget(new BigDecimal("100.00"), "Food", YearMonth.of(2026, 12));
         idField.set(budget, 1L);
 
         panel.showAllBudgets(List.of(budget), new ArrayList<>());
@@ -134,16 +116,13 @@ class BudgetPanelTest {
 
         assertThat(panel.getSelectedBudgetId()).isEqualTo(1L);
     }
+
     @Test
     void shouldRemoveBudgetFromTableWhenDeleted() throws Exception {
         Field idField = Budget.class.getDeclaredField("id");
         idField.setAccessible(true);
 
-        Budget budget = new Budget(
-            new BigDecimal("100.00"),
-            "Food",
-            YearMonth.of(2026, 12)
-        );
+        Budget budget = new Budget(new BigDecimal("100.00"), "Food", YearMonth.of(2026, 12));
         idField.set(budget, 1L);
 
         panel.showAllBudgets(List.of(budget), new ArrayList<>());
@@ -151,19 +130,16 @@ class BudgetPanelTest {
 
         assertThat(window.table("budgetsTable").rowCount()).isZero();
     }
-    
+
     @Test
     void shouldAddBudgetToTable() {
-        Budget budget = new Budget(
-            new BigDecimal("200.00"),
-            "Transport",
-            YearMonth.of(2026, 12)
-        );
+        Budget budget = new Budget(new BigDecimal("200.00"), "Transport", YearMonth.of(2026, 12));
 
         panel.budgetAdded(budget, new ArrayList<>());
 
         assertThat(window.table("budgetsTable").rowCount()).isEqualTo(2);
     }
+
     @Test
     void shouldClearAmountField() {
         window.textBox("amountField").enterText("250");
@@ -172,6 +148,7 @@ class BudgetPanelTest {
 
         assertThat(window.textBox("amountField").text()).isEmpty();
     }
+
     @Test
     void shouldReturnFormValues() {
         window.textBox("amountField").enterText("250.50");
@@ -182,6 +159,7 @@ class BudgetPanelTest {
         assertThat(panel.getMonth()).isEqualTo("2026-12");
         assertThat(panel.getCategory()).isEqualTo("Food");
     }
+
     @Test
     void shouldDisplayErrorMessage() {
         Thread dialogHandler = new Thread(() -> {
@@ -189,9 +167,8 @@ class BudgetPanelTest {
                 Thread.sleep(500);
                 for (java.awt.Window window : java.awt.Window.getWindows()) {
                     if (window instanceof java.awt.Dialog dialog && dialog.isShowing()) {
-                        JOptionPane pane = (JOptionPane) ((javax.swing.JRootPane)
-                            ((javax.swing.JDialog) dialog).getRootPane())
-                            .getContentPane().getComponent(0);
+                        JOptionPane pane = (JOptionPane) ((javax.swing.JRootPane) ((javax.swing.JDialog) dialog)
+                                .getRootPane()).getContentPane().getComponent(0);
                         assertThat(pane.getMessage()).isEqualTo("Budget could not be saved");
                         ((javax.swing.JDialog) dialog).dispose();
                         return;
@@ -211,6 +188,7 @@ class BudgetPanelTest {
             Thread.currentThread().interrupt();
         }
     }
+
     @Test
     void shouldDisplaySuccessMessage() {
         Thread dialogHandler = new Thread(() -> {
@@ -218,8 +196,8 @@ class BudgetPanelTest {
                 Thread.sleep(500);
                 for (java.awt.Window window : java.awt.Window.getWindows()) {
                     if (window instanceof java.awt.Dialog dialog && dialog.isShowing()) {
-                        JOptionPane pane = (JOptionPane) ((javax.swing.JDialog) dialog)
-                            .getRootPane().getContentPane().getComponent(0);
+                        JOptionPane pane = (JOptionPane) ((javax.swing.JDialog) dialog).getRootPane().getContentPane()
+                                .getComponent(0);
 
                         assertThat(pane.getMessage()).isEqualTo("Budget saved successfully");
                         ((javax.swing.JDialog) dialog).dispose();
@@ -240,6 +218,7 @@ class BudgetPanelTest {
             Thread.currentThread().interrupt();
         }
     }
+
     @Test
     void shouldReturnTrueWhenUserConfirmsBudgetDeletion() {
         Thread dialogHandler = new Thread(() -> {
@@ -247,13 +226,9 @@ class BudgetPanelTest {
                 Thread.sleep(500);
 
                 for (java.awt.Window window : java.awt.Window.getWindows()) {
-                    if (window instanceof javax.swing.JDialog dialog
-                            && dialog.isShowing()) {
+                    if (window instanceof javax.swing.JDialog dialog && dialog.isShowing()) {
 
-                        JOptionPane pane = (JOptionPane) dialog
-                            .getRootPane()
-                            .getContentPane()
-                            .getComponent(0);
+                        JOptionPane pane = (JOptionPane) dialog.getRootPane().getContentPane().getComponent(0);
 
                         pane.setValue(JOptionPane.YES_OPTION);
                         return;
@@ -276,6 +251,7 @@ class BudgetPanelTest {
 
         assertThat(result).isTrue();
     }
+
     @Test
     void shouldReturnFalseWhenUserCancelsBudgetDeletion() {
         Thread dialogHandler = new Thread(() -> {
@@ -283,13 +259,9 @@ class BudgetPanelTest {
                 Thread.sleep(500);
 
                 for (java.awt.Window window : java.awt.Window.getWindows()) {
-                    if (window instanceof javax.swing.JDialog dialog
-                            && dialog.isShowing()) {
+                    if (window instanceof javax.swing.JDialog dialog && dialog.isShowing()) {
 
-                        JOptionPane pane = (JOptionPane) dialog
-                            .getRootPane()
-                            .getContentPane()
-                            .getComponent(0);
+                        JOptionPane pane = (JOptionPane) dialog.getRootPane().getContentPane().getComponent(0);
 
                         pane.setValue(JOptionPane.NO_OPTION);
                         return;
@@ -312,6 +284,7 @@ class BudgetPanelTest {
 
         assertThat(result).isFalse();
     }
+
     @Test
     void shouldCallAddBudgetListenerWhenButtonIsClicked() {
         AtomicBoolean listenerCalled = new AtomicBoolean(false);
@@ -322,6 +295,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
+
     @Test
     void shouldCallDeleteBudgetListenerWhenButtonIsClicked() {
         AtomicBoolean listenerCalled = new AtomicBoolean(false);
@@ -332,6 +306,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
+
     @Test
     void shouldAllowButtonClicksWhenListenersAreNotRegistered() {
         BudgetPanel emptyPanel = new BudgetPanel(new ArrayList<>());
@@ -347,10 +322,10 @@ class BudgetPanelTest {
 
         emptyWindow.cleanUp();
     }
+
     @Test
     void shouldRejectNullExpenses() {
-        assertThatThrownBy(() -> new BudgetPanel(null))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Expenses cannot be null");
+        assertThatThrownBy(() -> new BudgetPanel(null)).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Expenses cannot be null");
     }
 }

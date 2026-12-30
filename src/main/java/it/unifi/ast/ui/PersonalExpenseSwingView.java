@@ -18,8 +18,12 @@ import it.unifi.ast.service.ExpenseService;
 import it.unifi.ast.service.BudgetService;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-
 import it.unifi.ast.config.AppModule;
+import java.util.function.Supplier;
+import java.util.function.Consumer;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 public class PersonalExpenseSwingView extends JFrame {
 
     private static final long serialVersionUID = 1L;
@@ -28,33 +32,41 @@ public class PersonalExpenseSwingView extends JFrame {
     private BudgetService budgetService;
 
     public static void main(String[] args) {
-        EventQueue.invokeLater(() -> {
-            try {
-                PersonalExpenseSwingView frame =
-                        new PersonalExpenseSwingView();
-
-                frame.setVisible(true);
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
-    }
-
-    public PersonalExpenseSwingView() {
-        this(Guice.createInjector(new AppModule()));
-    }
-
-    private PersonalExpenseSwingView(Injector injector) {
-        this(
-            injector.getInstance(ExpenseService.class),
-            injector.getInstance(BudgetService.class)
+        scheduleStartup(
+                EventQueue::invokeLater,
+                PersonalExpenseSwingView::new
         );
     }
 
-    PersonalExpenseSwingView(
-            ExpenseService expenseService,
-            BudgetService budgetService) {
+    static void scheduleStartup(
+            Consumer<Runnable> scheduler,
+            Supplier<PersonalExpenseSwingView> viewSupplier) {
+
+        scheduler.accept(() -> launchApplication(viewSupplier));
+    }
+
+    static void launchApplication(Supplier<PersonalExpenseSwingView> viewSupplier) {
+        try {
+            PersonalExpenseSwingView frame = viewSupplier.get();
+            frame.setVisible(true);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public PersonalExpenseSwingView() {
+        this(createInjector());
+    }
+
+    static Injector createInjector() {
+        return Guice.createInjector(new AppModule());
+    }
+
+    PersonalExpenseSwingView(Injector injector) {
+        this(injector.getInstance(ExpenseService.class), injector.getInstance(BudgetService.class));
+    }
+
+    PersonalExpenseSwingView(ExpenseService expenseService, BudgetService budgetService) {
 
         this.expenseService = expenseService;
         this.budgetService = budgetService;
@@ -69,13 +81,11 @@ public class PersonalExpenseSwingView extends JFrame {
         JPanel header = new JPanel();
         getContentPane().add(header, BorderLayout.NORTH);
 
-        JLabel applicationTitle = new JLabel(
-                "Personal Expense and Budget Management System");
+        JLabel applicationTitle = new JLabel("Personal Expense and Budget Management System");
 
         applicationTitle.setVerticalAlignment(SwingConstants.TOP);
         applicationTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        applicationTitle.setFont(
-                new Font("SansSerif", Font.BOLD, 20));
+        applicationTitle.setFont(new Font("SansSerif", Font.BOLD, 20));
 
         header.add(applicationTitle);
 
@@ -103,41 +113,29 @@ public class PersonalExpenseSwingView extends JFrame {
 
         getContentPane().add(mainContentPanel, BorderLayout.CENTER);
 
-        
-     // Dashboard MVC
+        // Dashboard MVC
         DashboardPanel dashboardPanel = new DashboardPanel();
 
-        DashboardController dashboardController =
-                new DashboardController(
-                        dashboardPanel,
-                        expenseService,
-                        budgetService);
+        DashboardController dashboardController = new DashboardController(dashboardPanel, expenseService,
+                budgetService);
 
         mainContentPanel.add(dashboardPanel, "DASHBOARD");
-        
+
         // Shared expense list
         List<Expense> sharedExpenses = new ArrayList<>();
 
         ExpensesPanel expensesPanel = new ExpensesPanel(sharedExpenses);
 
-        new ExpenseController(expensesPanel, expenseService);
+        ExpenseController expenseController =
+                new ExpenseController(expensesPanel, expenseService);
 
-        mainContentPanel.add(
-            expensesPanel,
-            "EXPENSES");
+        mainContentPanel.add(expensesPanel, "EXPENSES");
 
-        BudgetPanel budgetPanel =
-                new BudgetPanel(sharedExpenses);
+        BudgetPanel budgetPanel = new BudgetPanel(sharedExpenses);
 
-        BudgetController budgetController =
-                new BudgetController(
-                        budgetPanel,
-                        budgetService,
-                        sharedExpenses
-                );
+        BudgetController budgetController = new BudgetController(budgetPanel, budgetService, sharedExpenses);
 
-        mainContentPanel.add(
-                budgetPanel, "BUDGETS");
+        mainContentPanel.add(budgetPanel, "BUDGETS");
 
         // Navigation actions
         dashboardButton.addActionListener(e -> {
@@ -145,17 +143,24 @@ public class PersonalExpenseSwingView extends JFrame {
             cardLayout.show(mainContentPanel, "DASHBOARD");
         });
 
-        expensesButton.addActionListener(e ->
-                cardLayout.show(mainContentPanel, "EXPENSES"));
+        expensesButton.addActionListener(e -> cardLayout.show(mainContentPanel, "EXPENSES"));
 
         budgetsButton.addActionListener(e -> {
             budgetController.loadBudgets();
             cardLayout.show(mainContentPanel, "BUDGETS");
         });
 
-        // Load Dashboard initially
-        dashboardController.loadDashboard();
+     // Load Dashboard when the window opens
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent e) {
+                dashboardController.loadDashboard();
+                expenseController.loadExpenses();
+                budgetController.loadBudgets();
+            }
+        });
 
         cardLayout.show(mainContentPanel, "DASHBOARD");
     }
+
 }

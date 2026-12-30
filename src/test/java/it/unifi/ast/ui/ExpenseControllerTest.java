@@ -32,7 +32,9 @@ class ExpenseControllerTest {
     }
 
     @Test
-    void shouldLoadExpensesWhenControllerIsCreated() {
+    void shouldLoadExpensesWhenLoadExpensesIsCalled() {
+        controller.loadExpenses();
+
         verify(expenseService).getAllExpenses();
         verify(view).showAllExpenses(List.of());
     }
@@ -165,7 +167,7 @@ class ExpenseControllerTest {
 
         clearInvocations(view);
 
-        new ExpenseController(view, expenseService);
+        controller.loadExpenses();
 
         verify(view).showError("Database unavailable");
 

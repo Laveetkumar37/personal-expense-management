@@ -32,7 +32,7 @@ public class BudgetController {
 
         this.view.setAddBudgetListener(this::addBudget);
         this.view.setDeleteBudgetListener(this::deleteBudget);
-        loadBudgets();
+//        loadBudgets();
     }
 
     public void addBudget() {
