@@ -19,37 +19,32 @@ public final class JpaUtil {
 
             Map<String, Object> properties = new HashMap<>();
 
-            String username = System.getProperty(
-                    "DB_USER", System.getenv("DB_USER"));
+            String username = System.getProperty("DB_USER", System.getenv("DB_USER"));
 
-            String password = System.getProperty(
-                    "DB_PASSWORD", System.getenv("DB_PASSWORD"));
+            String password = System.getProperty("DB_PASSWORD", System.getenv("DB_PASSWORD"));
 
             String databaseUrl = System.getProperty("DB_URL");
 
-            if (username == null || username.isBlank()
-                    || password == null || password.isBlank()) {
-                throw new IllegalStateException(
-                        "Database environment variables are missing.");
+            if (credentialsAreMissing(username, password)) {
+                throw new IllegalStateException("Database environment variables are missing.");
             }
 
-            properties.put(
-                    "jakarta.persistence.jdbc.user", username);
+            properties.put("jakarta.persistence.jdbc.user", username);
 
-            properties.put(
-                    "jakarta.persistence.jdbc.password", password);
+            properties.put("jakarta.persistence.jdbc.password", password);
 
             if (databaseUrl != null) {
-                properties.put(
-                        "jakarta.persistence.jdbc.url", databaseUrl);
+                properties.put("jakarta.persistence.jdbc.url", databaseUrl);
             }
 
-            entityManagerFactory =
-                    Persistence.createEntityManagerFactory(
-                            "personal-expense-pu", properties);
+            entityManagerFactory = Persistence.createEntityManagerFactory("personal-expense-pu", properties);
         }
 
         return entityManagerFactory;
+    }
+
+    static boolean credentialsAreMissing(String username, String password) {
+        return username == null || username.isBlank() || password == null || password.isBlank();
     }
 
     public static synchronized void close() {

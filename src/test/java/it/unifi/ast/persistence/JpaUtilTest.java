@@ -235,4 +235,15 @@ class JpaUtilTest {
             System.clearProperty("DB_PASSWORD");
         }
     }
+    
+    @Test
+    void shouldDetectNullUsername() {
+        assertEquals(true, JpaUtil.credentialsAreMissing(null, "testpassword"));
+    }
+    
+    @Test
+    void shouldDetectNullPassword() {
+        assertEquals(true,
+                JpaUtil.credentialsAreMissing("testuser", null));
+    }
 }
