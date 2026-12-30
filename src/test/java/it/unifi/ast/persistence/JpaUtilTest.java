@@ -202,7 +202,8 @@ class JpaUtilTest {
 
     @Test
     void shouldThrowExceptionWhenUsernameIsNull() {
-        System.clearProperty("DB_USER");
+
+        System.setProperty("DB_USER", "");
         System.setProperty("DB_PASSWORD", "testpassword");
 
         try {
@@ -210,28 +211,25 @@ class JpaUtilTest {
                     JpaUtil::getEntityManagerFactory);
 
             assertEquals("Database environment variables are missing.", exception.getMessage());
+
         } finally {
             System.clearProperty("DB_USER");
             System.clearProperty("DB_PASSWORD");
         }
     }
-    
+
     @Test
     void shouldThrowExceptionWhenPasswordIsNull() {
+
         System.setProperty("DB_USER", "testuser");
-        System.clearProperty("DB_PASSWORD");
+        System.setProperty("DB_PASSWORD", "");
 
         try {
-            IllegalStateException exception = org.junit.jupiter.api.Assertions
-                    .assertThrows(
-                            IllegalStateException.class,
-                            JpaUtil::getEntityManagerFactory
-                    );
+            IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    JpaUtil::getEntityManagerFactory);
 
-            assertEquals(
-                    "Database environment variables are missing.",
-                    exception.getMessage()
-            );
+            assertEquals("Database environment variables are missing.", exception.getMessage());
+
         } finally {
             System.clearProperty("DB_USER");
             System.clearProperty("DB_PASSWORD");
