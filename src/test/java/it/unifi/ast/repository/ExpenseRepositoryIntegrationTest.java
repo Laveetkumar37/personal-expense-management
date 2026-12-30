@@ -22,16 +22,13 @@ import it.unifi.ast.model.Expense;
 import it.unifi.ast.persistence.JpaUtil;
 import it.unifi.ast.repository.impl.JpaExpenseRepository;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
 @Testcontainers
 class ExpenseRepositoryIntegrationTest {
 
-	@Container
-	private static final MySQLContainer<?> MYSQL =
-	        new MySQLContainer<>("mysql:8.4")
-	                .withDatabaseName("expense_test_db")
-	                .withUsername("testuser")
-	                .withPassword("testpass")
-	.withCommand("--log-bin-trust-function-creators=1");
+    @Container
+    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4").withDatabaseName("expense_test_db")
+            .withUsername("testuser").withPassword("testpass").withCommand("--log-bin-trust-function-creators=1");
 
     private final JpaExpenseRepository repository = new JpaExpenseRepository();
 
@@ -51,12 +48,7 @@ class ExpenseRepositoryIntegrationTest {
     }
 
     private Expense createExpense() {
-        return new Expense(
-                new BigDecimal("25.50"),
-                "Test expense " + UUID.randomUUID(),
-                LocalDate.now(),
-                "Food"
-        );
+        return new Expense(new BigDecimal("25.50"), "Test expense " + UUID.randomUUID(), LocalDate.now(), "Food");
     }
 
     @Test
@@ -83,8 +75,7 @@ class ExpenseRepositoryIntegrationTest {
 
         var expenses = repository.findAll();
 
-        assertTrue(expenses.stream()
-                .anyMatch(expense -> expense.getId().equals(saved.getId())));
+        assertTrue(expenses.stream().anyMatch(expense -> expense.getId().equals(saved.getId())));
     }
 
     @Test
@@ -97,86 +88,60 @@ class ExpenseRepositoryIntegrationTest {
         assertFalse(repository.findById(saved.getId()).isPresent());
     }
 
-@Test
-void shouldRejectNullExpense() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> repository.save(null)
-    );
-}
+    @Test
+    void shouldRejectNullExpense() {
+        assertThrows(IllegalArgumentException.class, () -> repository.save(null));
+    }
 
-@Test
-void shouldRejectNullIdWhenFindingExpense() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> repository.findById(null)
-    );
-}
+    @Test
+    void shouldRejectNullIdWhenFindingExpense() {
+        assertThrows(IllegalArgumentException.class, () -> repository.findById(null));
+    }
 
-@Test
-void shouldReturnEmptyWhenExpenseDoesNotExist() {
-    var result = repository.findById(Long.MAX_VALUE);
+    @Test
+    void shouldReturnEmptyWhenExpenseDoesNotExist() {
+        var result = repository.findById(Long.MAX_VALUE);
 
-    assertTrue(result.isEmpty());
-}
+        assertTrue(result.isEmpty());
+    }
 
-@Test
-void shouldRejectNullIdWhenDeletingExpense() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> repository.deleteById(null)
-    );
-}
+    @Test
+    void shouldRejectNullIdWhenDeletingExpense() {
+        assertThrows(IllegalArgumentException.class, () -> repository.deleteById(null));
+    }
 
-@Test
-void shouldReturnFalseWhenExpenseDoesNotExist() {
-    boolean deleted = repository.deleteById(Long.MAX_VALUE);
+    @Test
+    void shouldReturnFalseWhenExpenseDoesNotExist() {
+        boolean deleted = repository.deleteById(Long.MAX_VALUE);
 
-    assertFalse(deleted);
-}
-@Test
-void shouldHandleDatabaseExceptionWhenSavingExpense() {
-    Expense expense = new Expense(
-        new BigDecimal("25.50"),
-        "X".repeat(300),
-        LocalDate.now(),
-        "Food"
-    );
+        assertFalse(deleted);
+    }
 
-    assertThrows(
-        RuntimeException.class,
-        () -> repository.save(expense)
-    );
-}
-@Test
-void shouldHandleDatabaseExceptionWhenDeletingExpense() throws Exception {
-    Expense saved = repository.save(createExpense());
+    @Test
+    void shouldHandleDatabaseExceptionWhenSavingExpense() {
+        Expense expense = new Expense(new BigDecimal("25.50"), "X".repeat(300), LocalDate.now(), "Food");
 
-    try {
-        try (var connection = MYSQL.createConnection("");
-             var statement = connection.createStatement()) {
+        assertThrows(RuntimeException.class, () -> repository.save(expense));
+    }
 
-            statement.execute(
-                "CREATE TRIGGER reject_expense_delete " +
-                "BEFORE DELETE ON expenses " +
-                "FOR EACH ROW SIGNAL SQLSTATE '45000' " +
-                "SET MESSAGE_TEXT = 'Delete rejected for testing'"
-            );
-        }
+    @Test
+    void shouldHandleDatabaseExceptionWhenDeletingExpense() throws Exception {
+        Expense saved = repository.save(createExpense());
 
-        assertThrows(
-            RuntimeException.class,
-            () -> repository.deleteById(saved.getId())
-        );
+        try {
+            try (var connection = MYSQL.createConnection(""); var statement = connection.createStatement()) {
 
-    } finally {
-        try (var connection = MYSQL.createConnection("");
-             var statement = connection.createStatement()) {
+                statement.execute("CREATE TRIGGER reject_expense_delete " + "BEFORE DELETE ON expenses "
+                        + "FOR EACH ROW SIGNAL SQLSTATE '45000' " + "SET MESSAGE_TEXT = 'Delete rejected for testing'");
+            }
 
-            statement.execute(
-                "DROP TRIGGER IF EXISTS reject_expense_delete"
-            );
+            assertThrows(RuntimeException.class, () -> repository.deleteById(saved.getId()));
+
+        } finally {
+            try (var connection = MYSQL.createConnection(""); var statement = connection.createStatement()) {
+
+                statement.execute("DROP TRIGGER IF EXISTS reject_expense_delete");
+            }
         }
     }
-}
 }

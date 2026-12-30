@@ -12,75 +12,64 @@ import it.unifi.ast.persistence.JpaUtil;
 
 public class JpaExpenseRepository implements ExpenseRepository {
 
-public Expense save(Expense expense) {
+    public Expense save(Expense expense) {
 
-    if (expense == null) {
-        throw new IllegalArgumentException("Expense cannot be null");
-    }
-
-    EntityManager entityManager =
-            JpaUtil.getEntityManagerFactory().createEntityManager();
-
-    EntityTransaction transaction = entityManager.getTransaction();
-
-    try {
-        transaction.begin();
-
-        // Find an existing category by name
-        String categoryName = expense.getCategory();
-
-        List<Category> categories = entityManager.createQuery(
-                "SELECT c FROM Category c WHERE c.name = :name",
-                Category.class)
-                .setParameter("name", categoryName)
-                .getResultList();
-
-        Category category;
-
-        if (categories.isEmpty()) {
-            // Create and save a new category
-            category = new Category(categoryName);
-            entityManager.persist(category);
-        } else {
-            category = categories.get(0);
+        if (expense == null) {
+            throw new IllegalArgumentException("Expense cannot be null");
         }
 
-        // Connect the expense to the saved category
-        expense.setCategoryEntity(category);
+        EntityManager entityManager = JpaUtil.getEntityManagerFactory().createEntityManager();
 
-        // Save the expense
-        entityManager.persist(expense);
+        EntityTransaction transaction = entityManager.getTransaction();
 
-        transaction.commit();
+        try {
+            transaction.begin();
 
-        return expense;
+            // Find an existing category by name
+            String categoryName = expense.getCategory();
 
-    } catch (RuntimeException ex) {
+            List<Category> categories = entityManager
+                    .createQuery("SELECT c FROM Category c WHERE c.name = :name", Category.class)
+                    .setParameter("name", categoryName).getResultList();
 
-        if (transaction.isActive()) {
-            transaction.rollback();
+            Category category;
+
+            if (categories.isEmpty()) {
+                // Create and save a new category
+                category = new Category(categoryName);
+                entityManager.persist(category);
+            } else {
+                category = categories.get(0);
+            }
+
+            // Connect the expense to the saved category
+            expense.setCategoryEntity(category);
+
+            // Save the expense
+            entityManager.persist(expense);
+            entityManager.flush();
+
+            transaction.commit();
+
+            return expense;
+
+        } catch (RuntimeException ex) {
+
+            ExpenseTransactionRollback.rollbackIfActive(transaction.isActive(), transaction::rollback);
+
+            throw ex;
+
+        } finally {
+            entityManager.close();
         }
-
-        throw ex;
-
-    } finally {
-        entityManager.close();
     }
-}
-
 
     public List<Expense> findAll() {
 
-        EntityManager entityManager =
-                JpaUtil.getEntityManagerFactory()
-                       .createEntityManager();
+        EntityManager entityManager = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         try {
-            return entityManager
-                    .createQuery(
-                        "SELECT e FROM Expense e ORDER BY e.date DESC",
-                        Expense.class
-                    )
+            return entityManager.createQuery("SELECT e FROM Expense e ORDER BY e.date DESC", Expense.class)
                     .getResultList();
 
         } finally {
@@ -91,19 +80,13 @@ public Expense save(Expense expense) {
     public Optional<Expense> findById(Long id) {
 
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Expense ID cannot be null"
-            );
+            throw new IllegalArgumentException("Expense ID cannot be null");
         }
 
-        EntityManager entityManager =
-                JpaUtil.getEntityManagerFactory()
-                       .createEntityManager();
+        EntityManager entityManager = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         try {
-            return Optional.ofNullable(
-                entityManager.find(Expense.class, id)
-            );
+            return Optional.ofNullable(entityManager.find(Expense.class, id));
 
         } finally {
             entityManager.close();
@@ -113,23 +96,17 @@ public Expense save(Expense expense) {
     public boolean deleteById(Long id) {
 
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Expense ID cannot be null"
-            );
+            throw new IllegalArgumentException("Expense ID cannot be null");
         }
 
-        EntityManager entityManager =
-                JpaUtil.getEntityManagerFactory()
-                       .createEntityManager();
+        EntityManager entityManager = JpaUtil.getEntityManagerFactory().createEntityManager();
 
-        EntityTransaction transaction =
-                entityManager.getTransaction();
+        EntityTransaction transaction = entityManager.getTransaction();
 
         try {
             transaction.begin();
 
-            Expense expense =
-                    entityManager.find(Expense.class, id);
+            Expense expense = entityManager.find(Expense.class, id);
 
             if (expense == null) {
                 transaction.commit();
@@ -137,16 +114,14 @@ public Expense save(Expense expense) {
             }
 
             entityManager.remove(expense);
+            entityManager.flush();
 
             transaction.commit();
-
             return true;
 
         } catch (RuntimeException ex) {
 
-            if (transaction.isActive()) {
-                transaction.rollback();
-            }
+            ExpenseTransactionRollback.rollbackIfActive(transaction.isActive(), transaction::rollback);
 
             throw ex;
 

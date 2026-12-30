@@ -16,187 +16,225 @@ import jakarta.persistence.Persistence;
 import org.junit.jupiter.api.BeforeEach;
 
 class JpaUtilTest {
-	@BeforeEach
-	void resetJpaUtil() {
-		JpaUtil.close();
-	}
+    @BeforeEach
+    void resetJpaUtil() {
+        JpaUtil.close();
+    }
 
-	@Test
-	void shouldCreateEntityManagerFactoryWhenCredentialsAreProvided() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "testpassword");
-		System.setProperty("DB_URL", "jdbc:mysql://localhost:3306/testdb");
+    @Test
+    void shouldCreateEntityManagerFactoryWhenCredentialsAreProvided() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "testpassword");
+        System.setProperty("DB_URL", "jdbc:mysql://localhost:3306/testdb");
 
-		EntityManagerFactory factory = mock(EntityManagerFactory.class);
-		when(factory.isOpen()).thenReturn(true);
-		try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        when(factory.isOpen()).thenReturn(true);
+        try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
 
-			persistenceMock.when(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()))
-					.thenReturn(factory);
+            persistenceMock.when(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()))
+                    .thenReturn(factory);
 
-			EntityManagerFactory result = JpaUtil.getEntityManagerFactory();
+            EntityManagerFactory result = JpaUtil.getEntityManagerFactory();
 
-			assertSame(factory, result);
+            assertSame(factory, result);
 
-			persistenceMock.verify(() -> Persistence.createEntityManagerFactory(
-					org.mockito.ArgumentMatchers.eq("personal-expense-pu"), org.mockito.ArgumentMatchers.anyMap()));
-		} finally {
-			JpaUtil.close();
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-			System.clearProperty("DB_URL");
-		}
-	}
+            persistenceMock.verify(() -> Persistence.createEntityManagerFactory(
+                    org.mockito.ArgumentMatchers.eq("personal-expense-pu"), org.mockito.ArgumentMatchers.anyMap()));
+        } finally {
+            JpaUtil.close();
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+            System.clearProperty("DB_URL");
+        }
+    }
 
-	@Test
-	void shouldThrowExceptionWhenDatabaseCredentialsAreMissing() {
-		System.setProperty("DB_USER", "");
-		System.setProperty("DB_PASSWORD", "");
-		try {
-			IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
-					JpaUtil::getEntityManagerFactory);
+    @Test
+    void shouldThrowExceptionWhenDatabaseCredentialsAreMissing() {
+        System.setProperty("DB_USER", "");
+        System.setProperty("DB_PASSWORD", "");
+        try {
+            IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    JpaUtil::getEntityManagerFactory);
 
-			assertEquals("Database environment variables are missing.", exception.getMessage());
-		} finally {
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-		}
-	}
+            assertEquals("Database environment variables are missing.", exception.getMessage());
+        } finally {
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
 
-	@Test
-	void shouldReturnCachedEntityManagerFactory() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "testpassword");
+    @Test
+    void shouldReturnCachedEntityManagerFactory() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "testpassword");
 
-		EntityManagerFactory factory = mock(EntityManagerFactory.class);
-		when(factory.isOpen()).thenReturn(true);
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        when(factory.isOpen()).thenReturn(true);
 
-		try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
+        try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
 
-			persistenceMock.when(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()))
-					.thenReturn(factory);
+            persistenceMock.when(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()))
+                    .thenReturn(factory);
 
-			EntityManagerFactory first = JpaUtil.getEntityManagerFactory();
-			EntityManagerFactory second = JpaUtil.getEntityManagerFactory();
+            EntityManagerFactory first = JpaUtil.getEntityManagerFactory();
+            EntityManagerFactory second = JpaUtil.getEntityManagerFactory();
 
-			assertSame(factory, first);
-			assertSame(first, second);
+            assertSame(factory, first);
+            assertSame(first, second);
 
-			persistenceMock.verify(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()),
-					org.mockito.Mockito.times(1));
-		} finally {
-			JpaUtil.close();
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-		}
-	}
+            persistenceMock.verify(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()),
+                    org.mockito.Mockito.times(1));
+        } finally {
+            JpaUtil.close();
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
 
-	@Test
-	void shouldCreateEntityManagerFactoryWithoutDatabaseUrl() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "testpassword");
-		System.clearProperty("DB_URL");
+    @Test
+    void shouldCreateEntityManagerFactoryWithoutDatabaseUrl() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "testpassword");
+        System.clearProperty("DB_URL");
 
-		EntityManagerFactory factory = mock(EntityManagerFactory.class);
-		when(factory.isOpen()).thenReturn(true);
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        when(factory.isOpen()).thenReturn(true);
 
-		try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
+        try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
 
-			persistenceMock.when(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()))
-					.thenAnswer(invocation -> {
-						Map<String, Object> properties = invocation.getArgument(1);
+            persistenceMock.when(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()))
+                    .thenAnswer(invocation -> {
+                        Map<String, Object> properties = invocation.getArgument(1);
 
-						assertFalse(properties.containsKey("jakarta.persistence.jdbc.url"));
+                        assertFalse(properties.containsKey("jakarta.persistence.jdbc.url"));
 
-						return factory;
-					});
+                        return factory;
+                    });
 
-			EntityManagerFactory result = JpaUtil.getEntityManagerFactory();
+            EntityManagerFactory result = JpaUtil.getEntityManagerFactory();
 
-			assertSame(factory, result);
-		} finally {
-			JpaUtil.close();
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-			System.clearProperty("DB_URL");
-		}
-	}
+            assertSame(factory, result);
+        } finally {
+            JpaUtil.close();
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+            System.clearProperty("DB_URL");
+        }
+    }
 
-	@Test
-	void shouldCloseEntityManagerFactoryWhenOpen() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "testpassword");
+    @Test
+    void shouldCloseEntityManagerFactoryWhenOpen() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "testpassword");
 
-		EntityManagerFactory factory = mock(EntityManagerFactory.class);
-		when(factory.isOpen()).thenReturn(true);
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        when(factory.isOpen()).thenReturn(true);
 
-		try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
+        try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
 
-			persistenceMock.when(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()))
-					.thenReturn(factory);
+            persistenceMock.when(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()))
+                    .thenReturn(factory);
 
-			JpaUtil.getEntityManagerFactory();
+            JpaUtil.getEntityManagerFactory();
 
-			JpaUtil.close();
+            JpaUtil.close();
 
-			verify(factory).close();
-		} finally {
-			JpaUtil.close();
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-		}
-	}
+            verify(factory).close();
+        } finally {
+            JpaUtil.close();
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
 
-	@Test
-	void shouldNotCloseEntityManagerFactoryWhenAlreadyClosed() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "testpassword");
+    @Test
+    void shouldNotCloseEntityManagerFactoryWhenAlreadyClosed() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "testpassword");
 
-		EntityManagerFactory factory = mock(EntityManagerFactory.class);
-		when(factory.isOpen()).thenReturn(false);
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        when(factory.isOpen()).thenReturn(false);
 
-		try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
+        try (MockedStatic<Persistence> persistenceMock = mockStatic(Persistence.class)) {
 
-			persistenceMock.when(
-					() -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
-							org.mockito.ArgumentMatchers.anyMap()))
-					.thenReturn(factory);
+            persistenceMock.when(
+                    () -> Persistence.createEntityManagerFactory(org.mockito.ArgumentMatchers.eq("personal-expense-pu"),
+                            org.mockito.ArgumentMatchers.anyMap()))
+                    .thenReturn(factory);
 
-			JpaUtil.getEntityManagerFactory();
+            JpaUtil.getEntityManagerFactory();
 
-			JpaUtil.close();
+            JpaUtil.close();
 
-			verify(factory, org.mockito.Mockito.never()).close();
-		} finally {
-			JpaUtil.close();
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-		}
-	}
+            verify(factory, org.mockito.Mockito.never()).close();
+        } finally {
+            JpaUtil.close();
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
 
-	@Test
-	void shouldThrowExceptionWhenPasswordIsMissing() {
-		System.setProperty("DB_USER", "testuser");
-		System.setProperty("DB_PASSWORD", "");
+    @Test
+    void shouldThrowExceptionWhenPasswordIsMissing() {
+        System.setProperty("DB_USER", "testuser");
+        System.setProperty("DB_PASSWORD", "");
 
-		try {
-			IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
-					JpaUtil::getEntityManagerFactory);
+        try {
+            IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    JpaUtil::getEntityManagerFactory);
 
-			assertEquals("Database environment variables are missing.", exception.getMessage());
-		} finally {
-			System.clearProperty("DB_USER");
-			System.clearProperty("DB_PASSWORD");
-		}
-	}
+            assertEquals("Database environment variables are missing.", exception.getMessage());
+        } finally {
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUsernameIsNull() {
+        System.clearProperty("DB_USER");
+        System.setProperty("DB_PASSWORD", "testpassword");
+
+        try {
+            IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    JpaUtil::getEntityManagerFactory);
+
+            assertEquals("Database environment variables are missing.", exception.getMessage());
+        } finally {
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
+    
+    @Test
+    void shouldThrowExceptionWhenPasswordIsNull() {
+        System.setProperty("DB_USER", "testuser");
+        System.clearProperty("DB_PASSWORD");
+
+        try {
+            IllegalStateException exception = org.junit.jupiter.api.Assertions
+                    .assertThrows(
+                            IllegalStateException.class,
+                            JpaUtil::getEntityManagerFactory
+                    );
+
+            assertEquals(
+                    "Database environment variables are missing.",
+                    exception.getMessage()
+            );
+        } finally {
+            System.clearProperty("DB_USER");
+            System.clearProperty("DB_PASSWORD");
+        }
+    }
 }

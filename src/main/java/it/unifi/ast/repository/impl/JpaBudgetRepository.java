@@ -47,15 +47,17 @@ public class JpaBudgetRepository implements BudgetRepository {
             budget.setCategoryEntity(category);
 
             em.persist(budget);
+            em.flush();
 
             transaction.commit();
 
             return budget;
 
         } catch (RuntimeException ex) {
-            if (transaction.isActive()) {
-                transaction.rollback();
-            }
+            BudgetTransactionRollback.rollbackIfActive(
+                    transaction.isActive(),
+                    transaction::rollback
+            );
             throw ex;
 
         } finally {
@@ -118,14 +120,16 @@ public class JpaBudgetRepository implements BudgetRepository {
             }
 
             em.remove(budget);
+            em.flush();
             transaction.commit();
 
             return true;
 
         } catch (RuntimeException ex) {
-            if (transaction.isActive()) {
-                transaction.rollback();
-            }
+            BudgetTransactionRollback.rollbackIfActive(
+                    transaction.isActive(),
+                    transaction::rollback
+            );
             throw ex;
 
         } finally {
