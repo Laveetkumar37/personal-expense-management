@@ -81,6 +81,7 @@ class ExpensesPanelTest {
         window.button("addExpenseButton").requireVisible();
         window.button("deleteExpenseButton").requireVisible();
         window.table("expensesTable").requireVisible();
+        assertThat(window.table("expensesTable").rowCount()).isEqualTo(1);
     }
 
     @Test

@@ -29,6 +29,7 @@ import com.google.inject.Injector;
 import java.awt.AWTEvent;
 import java.awt.EventQueue;
 import java.awt.Toolkit;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 class PersonalExpenseSwingViewTest {
 
@@ -86,6 +87,7 @@ class PersonalExpenseSwingViewTest {
         window.label("remainingBalanceAmountLabel").requireVisible();
 
         window.table("recentExpensesTable").requireVisible();
+        assertThat(window.table("recentExpensesTable").rowCount()).isEqualTo(5);
     }
 
     @Test
@@ -120,6 +122,7 @@ class PersonalExpenseSwingViewTest {
         window.button("dashboardButton").click();
 
         window.label(JLabelMatcher.withText("Dashboard Overview")).requireVisible();
+        assertThat(window.label(JLabelMatcher.withText("Dashboard Overview")).target().isVisible()).isTrue();
     }
 
     @Test
@@ -128,6 +131,7 @@ class PersonalExpenseSwingViewTest {
         robot.waitForIdle();
 
         window.label(JLabelMatcher.withText("Manage Budgets")).requireVisible();
+        assertThat(window.label(JLabelMatcher.withText("Manage Budgets")).target().isVisible()).isTrue();
     }
 
     @Test
@@ -191,9 +195,9 @@ class PersonalExpenseSwingViewTest {
 
     @Test
     void shouldHandleExceptionWhenLaunchingApplication() {
-        PersonalExpenseSwingView.launchApplication(() -> {
+        assertThatCode(() -> PersonalExpenseSwingView.launchApplication(() -> {
             throw new RuntimeException("Test startup failure");
-        });
+        })).doesNotThrowAnyException();
     }
 
     @Test
@@ -246,7 +250,7 @@ class PersonalExpenseSwingViewTest {
         Toolkit.getDefaultToolkit().getSystemEventQueue().push(capturingQueue);
 
         try {
-            PersonalExpenseSwingView.main(new String[0]);
+            assertThatCode(() -> PersonalExpenseSwingView.main(new String[0])).doesNotThrowAnyException();
         } finally {
             capturingQueue.restoreQueue();
         }

@@ -83,6 +83,7 @@ class BudgetPanelTest {
         window.comboBox("categoryComboBox").requireVisible();
         window.button("addBudgetButton").requireVisible();
         window.table("budgetsTable").requireVisible();
+        assertThat(window.table("budgetsTable").rowCount()).isEqualTo(1);
     }
 
     @Test
@@ -319,6 +320,8 @@ class BudgetPanelTest {
 
         emptyWindow.button("addBudgetButton").click();
         emptyWindow.button("deleteBudgetButton").click();
+        assertThat(emptyWindow.button("addBudgetButton").target().isEnabled()).isTrue();
+        assertThat(emptyWindow.button("deleteBudgetButton").target().isEnabled()).isTrue();
 
         emptyWindow.cleanUp();
     }
