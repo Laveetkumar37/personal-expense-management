@@ -21,7 +21,7 @@ import org.assertj.swing.fixture.FrameFixture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import javax.swing.SwingUtilities;
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.service.BudgetService;
@@ -296,7 +296,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
-
+    
     @Test
     void shouldCallDeleteBudgetListenerWhenButtonIsClicked() {
         AtomicBoolean listenerCalled = new AtomicBoolean(false);
@@ -307,7 +307,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
-
+    
     @Test
     void shouldAllowButtonClicksWhenListenersAreNotRegistered() {
         BudgetPanel emptyPanel = new BudgetPanel(new ArrayList<>());
