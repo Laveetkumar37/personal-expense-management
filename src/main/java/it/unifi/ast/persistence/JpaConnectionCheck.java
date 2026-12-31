@@ -23,8 +23,7 @@ public class JpaConnectionCheck {
             }
 
         } catch (Exception e) {
-            System.err.println("Database connection failed:");
-            e.printStackTrace();
+            System.err.println("Database connection failed: " + e.getMessage());
 
         } finally {
             JpaUtil.close();
