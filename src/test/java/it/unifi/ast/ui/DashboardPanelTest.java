@@ -1,15 +1,18 @@
+
 package it.unifi.ast.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import javax.swing.JTable;
-import javax.swing.JScrollPane;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Window;
+import java.awt.event.KeyEvent;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import javax.swing.JPanel;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import org.mockito.MockedStatic;
-import static org.mockito.Mockito.mockStatic;
-import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +29,7 @@ class DashboardPanelTest {
     }
 
     private JTable findTable(JPanel panel) {
-        for (java.awt.Component component : panel.getComponents()) {
+        for (Component component : panel.getComponents()) {
             if (component instanceof JScrollPane scrollPane
                     && scrollPane.getViewport().getView() instanceof JTable table) {
                 return table;
@@ -42,23 +45,42 @@ class DashboardPanelTest {
 
         return null;
     }
-    
+
     @Test
-    void shouldShowErrorDialog() {
+    void shouldShowErrorDialog() throws Exception {
         DashboardPanel panel = new DashboardPanel();
+        AtomicBoolean dialogShown = new AtomicBoolean(false);
 
-        try (MockedStatic<JOptionPane> mockedOptionPane =
-                mockStatic(JOptionPane.class)) {
+        Thread dialogThread = new Thread(
+                () -> panel.showError("Test error"));
 
-            panel.showError("Test error");
+        dialogThread.start();
 
-            mockedOptionPane.verify(() ->
-                    JOptionPane.showMessageDialog(
-                            panel,
-                            "Test error",
-                            "Dashboard Error",
-                            JOptionPane.ERROR_MESSAGE
-                    ));
+        long deadline = System.currentTimeMillis() + 5000;
+
+        while (System.currentTimeMillis() < deadline) {
+            for (Window window : Window.getWindows()) {
+                if (window instanceof Dialog dialog
+                        && dialog.isShowing()
+                        && dialog.getTitle().equals("Dashboard Error")) {
+                    dialogShown.set(true);
+                    SwingUtilities.invokeAndWait(() -> {
+                        dialog.dispose();
+                    });
+                    break;
+                }
+            }
+
+            if (dialogShown.get()) {
+                break;
+            }
+
+            Thread.sleep(100);
         }
+
+        assertThat(dialogShown.get()).isTrue();
+
+        dialogThread.join(5000);
+        assertThat(dialogThread.isAlive()).isFalse();
     }
 }

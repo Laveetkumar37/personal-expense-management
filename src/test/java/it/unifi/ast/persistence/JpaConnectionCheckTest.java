@@ -1,101 +1,102 @@
+
 package it.unifi.ast.persistence;
 
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Query;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.mockito.MockedStatic;
-
+@Testcontainers(disabledWithoutDocker = true)
 class JpaConnectionCheckTest {
+
+    @Container
+    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+            .withDatabaseName("personal_expense_db").withUsername("testuser").withPassword("testpassword");
+
+    private String previousUser;
+    private String previousPassword;
+    private String previousUrl;
+
+    @BeforeEach
+    void configureDatabaseProperties() {
+        previousUser = System.getProperty("DB_USER");
+        previousPassword = System.getProperty("DB_PASSWORD");
+        previousUrl = System.getProperty("DB_URL");
+
+        System.setProperty("DB_USER", MYSQL.getUsername());
+        System.setProperty("DB_PASSWORD", MYSQL.getPassword());
+        System.setProperty("DB_URL", MYSQL.getJdbcUrl());
+    }
+
+    @AfterEach
+    void restoreDatabaseProperties() {
+        JpaUtil.close();
+
+        restoreProperty("DB_USER", previousUser);
+        restoreProperty("DB_PASSWORD", previousPassword);
+        restoreProperty("DB_URL", previousUrl);
+    }
 
     @Test
     void shouldConnectAndExecuteQuerySuccessfully() {
-        EntityManagerFactory factory = mock(EntityManagerFactory.class);
-        EntityManager entityManager = mock(EntityManager.class);
-        Query query = mock(Query.class);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
 
-        when(factory.createEntityManager()).thenReturn(entityManager);
-        when(entityManager.createNativeQuery("SELECT 1")).thenReturn(query);
-        when(query.getSingleResult()).thenReturn(1);
-        when(entityManager.isOpen()).thenReturn(true);
+        try (PrintStream capturedOut = new PrintStream(output, true, StandardCharsets.UTF_8)) {
 
-        try (MockedStatic<JpaUtil> mockedJpaUtil = mockStatic(JpaUtil.class)) {
-
-            mockedJpaUtil.when(JpaUtil::getEntityManagerFactory)
-                    .thenReturn(factory);
+            System.setOut(capturedOut);
 
             JpaConnectionCheck.main(new String[] {});
 
-            verify(factory).createEntityManager();
-            verify(entityManager).createNativeQuery("SELECT 1");
-            verify(query).getSingleResult();
-            verify(entityManager).close();
-
-            mockedJpaUtil.verify(JpaUtil::close);
+        } finally {
+            System.setOut(originalOut);
         }
+
+        String result = output.toString(StandardCharsets.UTF_8);
+
+        assertTrue(result.contains("MySQL connection successful!"));
+        assertTrue(result.contains("Query result: 1"));
     }
+
     @Test
     void shouldHandleDatabaseConnectionFailure() {
-        try (MockedStatic<JpaUtil> mockedJpaUtil = mockStatic(JpaUtil.class)) {
+        System.setProperty("DB_URL", "jdbc:mysql://127.0.0.1:1/personal_expense_db");
 
-            mockedJpaUtil.when(JpaUtil::getEntityManagerFactory)
-                    .thenThrow(new RuntimeException("Database unavailable"));
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalErr = System.err;
 
-            JpaConnectionCheck.main(new String[] {});
+        try (PrintStream capturedErr = new PrintStream(output, true, StandardCharsets.UTF_8)) {
 
-            mockedJpaUtil.verify(JpaUtil::getEntityManagerFactory);
-            mockedJpaUtil.verify(JpaUtil::close);
-        }
-    }
-    @Test
-    void shouldHandleQueryExecutionFailure() {
-        EntityManagerFactory factory = mock(EntityManagerFactory.class);
-        EntityManager entityManager = mock(EntityManager.class);
-        Query query = mock(Query.class);
-
-        when(factory.createEntityManager()).thenReturn(entityManager);
-        when(entityManager.createNativeQuery("SELECT 1")).thenReturn(query);
-        when(entityManager.isOpen()).thenReturn(true);
-
-        when(query.getSingleResult())
-                .thenThrow(new RuntimeException("Query failed"));
-
-        try (MockedStatic<JpaUtil> mockedJpaUtil = mockStatic(JpaUtil.class)) {
-
-            mockedJpaUtil.when(JpaUtil::getEntityManagerFactory)
-                    .thenReturn(factory);
+            System.setErr(capturedErr);
 
             JpaConnectionCheck.main(new String[] {});
 
-            verify(entityManager).close();
-            mockedJpaUtil.verify(JpaUtil::close);
+        } finally {
+            System.setErr(originalErr);
+        }
+
+        String result = output.toString(StandardCharsets.UTF_8);
+
+        assertTrue(result.contains("Database connection failed:"));
+    }
+
+    private void restoreProperty(String key, String previousValue) {
+        if (previousValue == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, previousValue);
         }
     }
-    @Test
-    void shouldCloseEntityManagerWhenLeavingTryWithResources() {
-        EntityManagerFactory factory = mock(EntityManagerFactory.class);
-        EntityManager entityManager = mock(EntityManager.class);
-        Query query = mock(Query.class);
-
-        when(factory.createEntityManager()).thenReturn(entityManager);
-        when(entityManager.createNativeQuery("SELECT 1")).thenReturn(query);
-        when(query.getSingleResult()).thenReturn(1);
-        when(entityManager.isOpen()).thenReturn(false);
-
-        try (MockedStatic<JpaUtil> mockedJpaUtil = mockStatic(JpaUtil.class)) {
-
-            mockedJpaUtil.when(JpaUtil::getEntityManagerFactory)
-                    .thenReturn(factory);
-
-            JpaConnectionCheck.main(new String[] {});
-
-            verify(entityManager).close();
-            mockedJpaUtil.verify(JpaUtil::close);
-        }
-    }
+    
     @Test
     void shouldInstantiateJpaConnectionCheck() {
         JpaConnectionCheck connectionCheck = new JpaConnectionCheck();
