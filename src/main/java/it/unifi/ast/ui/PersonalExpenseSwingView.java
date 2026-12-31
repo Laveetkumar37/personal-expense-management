@@ -50,7 +50,7 @@ public class PersonalExpenseSwingView extends JFrame {
             PersonalExpenseSwingView frame = viewSupplier.get();
             frame.setVisible(true);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Application startup failed: " + e.getMessage());
         }
     }
 
