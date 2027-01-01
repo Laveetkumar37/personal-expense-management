@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import org.assertj.swing.fixture.DialogFixture;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -21,12 +20,10 @@ import org.assertj.swing.fixture.FrameFixture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import javax.swing.SwingUtilities;
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.model.Expense;
 import it.unifi.ast.service.BudgetService;
 import java.lang.reflect.Field;
-import javax.swing.JTable;
 
 class BudgetPanelTest {
 

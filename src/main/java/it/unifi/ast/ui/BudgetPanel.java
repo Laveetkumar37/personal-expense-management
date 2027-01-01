@@ -25,8 +25,6 @@ import it.unifi.ast.model.Expense;
 public class BudgetPanel extends JPanel implements BudgetView {
 
     private static final long serialVersionUID = 1L;
-
-    private final List<Expense> expenses;
     private final List<Budget> budgets = new ArrayList<>();
     private JButton deleteBudgetButton;
     private Runnable deleteBudgetListener;
@@ -44,8 +42,6 @@ public class BudgetPanel extends JPanel implements BudgetView {
         if (expenses == null) {
             throw new IllegalArgumentException("Expenses cannot be null");
         }
-
-        this.expenses = expenses;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));

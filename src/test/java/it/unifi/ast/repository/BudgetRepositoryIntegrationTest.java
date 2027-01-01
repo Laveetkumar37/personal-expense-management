@@ -25,9 +25,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class BudgetRepositoryIntegrationTest {
 
-    @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4").withDatabaseName("budget_test_db")
-            .withUsername("testuser").withPassword("testpass").withCommand("--log-bin-trust-function-creators=1");
+	@Container
+	@SuppressWarnings("resource") // Container lifecycle managed by Testcontainers.
+	private static final MySQLContainer<?> MYSQL =
+	        new MySQLContainer<>("mysql:8.4")
+	                .withDatabaseName("budget_test_db")
+	                .withUsername("testuser")
+	                .withPassword("testpass")
+	                .withCommand("--log-bin-trust-function-creators=1");
 
     private final JpaBudgetRepository repository = new JpaBudgetRepository();
 

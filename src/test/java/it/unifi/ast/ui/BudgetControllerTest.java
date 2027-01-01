@@ -2,7 +2,6 @@
 package it.unifi.ast.ui;
 
 import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;

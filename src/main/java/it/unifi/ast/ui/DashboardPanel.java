@@ -18,93 +18,95 @@ import it.unifi.ast.model.Expense;
 
 public class DashboardPanel extends JPanel implements DashboardView {
 
-    private final JLabel totalExpensesAmountLabel;
-    private final JLabel monthlyBudgetAmountLabel;
-    private final JLabel remainingBalanceAmountLabel;
+	private static final long serialVersionUID = 1L;
 
-    private final DefaultTableModel recentExpensesTableModel;
-    private final JTable recentExpensesTable;
+	private final JLabel totalExpensesAmountLabel;
+	private final JLabel monthlyBudgetAmountLabel;
+	private final JLabel remainingBalanceAmountLabel;
 
-    public DashboardPanel() {
-        this.totalExpensesAmountLabel = new JLabel("€0.00");
-        this.monthlyBudgetAmountLabel = new JLabel("€0.00");
-        this.remainingBalanceAmountLabel = new JLabel("€0.00");
+	private final DefaultTableModel recentExpensesTableModel;
+	private final JTable recentExpensesTable;
 
-        this.recentExpensesTableModel = new DefaultTableModel(
-                new Object[] { "Date", "Description", "Category", "Amount" }, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+	public DashboardPanel() {
+		this.totalExpensesAmountLabel = new JLabel("€0.00");
+		this.monthlyBudgetAmountLabel = new JLabel("€0.00");
+		this.remainingBalanceAmountLabel = new JLabel("€0.00");
 
-        this.recentExpensesTable = new JTable(recentExpensesTableModel);
+		this.recentExpensesTableModel = new DefaultTableModel(
+				new Object[] { "Date", "Description", "Category", "Amount" }, 0) {
+			@Override
+			public boolean isCellEditable(int row, int column) {
+				return false;
+			}
+		};
 
-        totalExpensesAmountLabel.setName("totalExpensesAmountLabel");
-        monthlyBudgetAmountLabel.setName("monthlyBudgetAmountLabel");
-        remainingBalanceAmountLabel.setName("remainingBalanceAmountLabel");
-        recentExpensesTable.setName("recentExpensesTable");
+		this.recentExpensesTable = new JTable(recentExpensesTableModel);
 
-        setLayout(new BorderLayout(15, 15));
-        setBorder(new EmptyBorder(20, 20, 20, 20));
+		totalExpensesAmountLabel.setName("totalExpensesAmountLabel");
+		monthlyBudgetAmountLabel.setName("monthlyBudgetAmountLabel");
+		remainingBalanceAmountLabel.setName("remainingBalanceAmountLabel");
+		recentExpensesTable.setName("recentExpensesTable");
 
-        JLabel dashboardTitleLabel = new JLabel("Dashboard Overview");
-        dashboardTitleLabel.setName("dashboardTitleLabel");
-        dashboardTitleLabel.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 22));
+		setLayout(new BorderLayout(15, 15));
+		setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        JPanel dashboardHeader = new JPanel(new BorderLayout(0, 15));
-        dashboardHeader.add(dashboardTitleLabel, BorderLayout.NORTH);
+		JLabel dashboardTitleLabel = new JLabel("Dashboard Overview");
+		dashboardTitleLabel.setName("dashboardTitleLabel");
+		dashboardTitleLabel.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 22));
 
-        JPanel summaryPanel = new JPanel(new GridLayout(1, 3, 15, 0));
+		JPanel dashboardHeader = new JPanel(new BorderLayout(0, 15));
+		dashboardHeader.add(dashboardTitleLabel, BorderLayout.NORTH);
 
-        summaryPanel.add(createSummaryCard("Total Expenses", totalExpensesAmountLabel));
-        summaryPanel.add(createSummaryCard("Monthly Budget", monthlyBudgetAmountLabel));
-        summaryPanel.add(createSummaryCard("Remaining Balance", remainingBalanceAmountLabel));
+		JPanel summaryPanel = new JPanel(new GridLayout(1, 3, 15, 0));
 
-        JPanel recentExpensesPanel = new JPanel(new BorderLayout());
-        recentExpensesPanel.setBorder(BorderFactory.createTitledBorder("Recent Expenses"));
+		summaryPanel.add(createSummaryCard("Total Expenses", totalExpensesAmountLabel));
+		summaryPanel.add(createSummaryCard("Monthly Budget", monthlyBudgetAmountLabel));
+		summaryPanel.add(createSummaryCard("Remaining Balance", remainingBalanceAmountLabel));
 
-        recentExpensesPanel.add(new JScrollPane(recentExpensesTable), BorderLayout.CENTER);
+		JPanel recentExpensesPanel = new JPanel(new BorderLayout());
+		recentExpensesPanel.setBorder(BorderFactory.createTitledBorder("Recent Expenses"));
 
-        dashboardHeader.add(summaryPanel, BorderLayout.CENTER);
-        add(dashboardHeader, BorderLayout.NORTH);
-        add(recentExpensesPanel, BorderLayout.CENTER);
-    }
+		recentExpensesPanel.add(new JScrollPane(recentExpensesTable), BorderLayout.CENTER);
 
-    private JPanel createSummaryCard(String title, JLabel amountLabel) {
-        JPanel card = new JPanel(new BorderLayout(5, 10));
+		dashboardHeader.add(summaryPanel, BorderLayout.CENTER);
+		add(dashboardHeader, BorderLayout.NORTH);
+		add(recentExpensesPanel, BorderLayout.CENTER);
+	}
 
-        JLabel titleLabel = new JLabel(title);
+	private JPanel createSummaryCard(String title, JLabel amountLabel) {
+		JPanel card = new JPanel(new BorderLayout(5, 10));
 
-        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEtchedBorder(),
-                new EmptyBorder(15, 15, 15, 15)));
+		JLabel titleLabel = new JLabel(title);
 
-        card.add(titleLabel, BorderLayout.NORTH);
-        card.add(amountLabel, BorderLayout.CENTER);
+		card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEtchedBorder(),
+				new EmptyBorder(15, 15, 15, 15)));
 
-        return card;
-    }
+		card.add(titleLabel, BorderLayout.NORTH);
+		card.add(amountLabel, BorderLayout.CENTER);
 
-    @Override
-    public void displayDashboard(BigDecimal totalExpenses, BigDecimal monthlyBudget, BigDecimal remainingBalance,
-            List<Expense> recentExpenses) {
+		return card;
+	}
 
-        totalExpensesAmountLabel.setText(String.format(Locale.US, "€%.2f", totalExpenses));
+	@Override
+	public void displayDashboard(BigDecimal totalExpenses, BigDecimal monthlyBudget, BigDecimal remainingBalance,
+			List<Expense> recentExpenses) {
 
-        monthlyBudgetAmountLabel.setText(String.format(Locale.US, "€%.2f", monthlyBudget));
+		totalExpensesAmountLabel.setText(String.format(Locale.US, "€%.2f", totalExpenses));
 
-        remainingBalanceAmountLabel.setText(String.format(Locale.US, "€%.2f", remainingBalance));
+		monthlyBudgetAmountLabel.setText(String.format(Locale.US, "€%.2f", monthlyBudget));
 
-        recentExpensesTableModel.setRowCount(0);
+		remainingBalanceAmountLabel.setText(String.format(Locale.US, "€%.2f", remainingBalance));
 
-        for (Expense expense : recentExpenses) {
-            recentExpensesTableModel.addRow(new Object[] { expense.getDate(), expense.getDescription(),
-                    expense.getCategory(), String.format(Locale.US, "€%.2f", expense.getAmount()) });
-        }
-    }
+		recentExpensesTableModel.setRowCount(0);
 
-    @Override
-    public void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Dashboard Error", JOptionPane.ERROR_MESSAGE);
-    }
+		for (Expense expense : recentExpenses) {
+			recentExpensesTableModel.addRow(new Object[] { expense.getDate(), expense.getDescription(),
+					expense.getCategory(), String.format(Locale.US, "€%.2f", expense.getAmount()) });
+		}
+	}
+
+	@Override
+	public void showError(String message) {
+		JOptionPane.showMessageDialog(this, message, "Dashboard Error", JOptionPane.ERROR_MESSAGE);
+	}
 }

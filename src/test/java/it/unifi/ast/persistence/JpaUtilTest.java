@@ -23,9 +23,12 @@ import jakarta.persistence.EntityManagerFactory;
 @Testcontainers(disabledWithoutDocker = true)
 class JpaUtilTest {
 
-    @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
-            .withDatabaseName("personal_expense_db").withUsername("testuser").withPassword("testpassword");
+	@Container
+	@SuppressWarnings("resource") // Lifecycle managed by Testcontainers JUnit extension.
+	private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+	        .withDatabaseName("personal_expense_db")
+	        .withUsername("testuser")
+	        .withPassword("testpassword");
 
     private String previousUser;
     private String previousPassword;

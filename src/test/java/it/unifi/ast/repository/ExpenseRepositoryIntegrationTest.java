@@ -1,8 +1,6 @@
 package it.unifi.ast.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,9 +24,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class ExpenseRepositoryIntegrationTest {
 
-    @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4").withDatabaseName("expense_test_db")
-            .withUsername("testuser").withPassword("testpass").withCommand("--log-bin-trust-function-creators=1");
+	@Container
+	@SuppressWarnings("resource")
+	private static final MySQLContainer<?> MYSQL =
+	        new MySQLContainer<>("mysql:8.4")
+	                .withDatabaseName("expense_test_db")
+	                .withUsername("testuser")
+	                .withPassword("testpass")
+	                .withCommand("--log-bin-trust-function-creators=1");
 
     private final JpaExpenseRepository repository = new JpaExpenseRepository();
 
