@@ -96,7 +96,7 @@ class JpaConnectionCheckTest {
             System.setProperty(key, previousValue);
         }
     }
-    
+
     @Test
     void shouldInstantiateJpaConnectionCheck() {
         JpaConnectionCheck connectionCheck = new JpaConnectionCheck();

@@ -42,9 +42,7 @@ public class BudgetPanel extends JPanel implements BudgetView {
     public BudgetPanel(List<Expense> expenses) {
 
         if (expenses == null) {
-            throw new IllegalArgumentException(
-                "Expenses cannot be null"
-            );
+            throw new IllegalArgumentException("Expenses cannot be null");
         }
 
         this.expenses = expenses;
@@ -57,23 +55,13 @@ public class BudgetPanel extends JPanel implements BudgetView {
         add(titleLabel, BorderLayout.NORTH);
 
         // Budget form
-        JPanel formPanel = new JPanel(
-            new GridLayout(4, 2, 10, 10)
-        );
+        JPanel formPanel = new JPanel(new GridLayout(4, 2, 10, 10));
 
         amountField = new JTextField();
         amountField.setName("amountField");
 
-        categoryComboBox = new JComboBox<>(new String[] {
-            "Food",
-            "Transport",
-            "Shopping",
-            "Bills",
-            "Health",
-            "Education",
-            "Entertainment",
-            "Other"
-        });
+        categoryComboBox = new JComboBox<>(new String[] { "Food", "Transport", "Shopping", "Bills", "Health",
+                "Education", "Entertainment", "Other" });
 
         categoryComboBox.setName("categoryComboBox");
 
@@ -82,7 +70,7 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
         JButton addBudgetButton = new JButton("Add Budget");
         addBudgetButton.setName("addBudgetButton");
-        
+
         deleteBudgetButton = new JButton("Delete Budget");
         deleteBudgetButton.setName("deleteBudgetButton");
 
@@ -100,14 +88,7 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
         // Budget table
         tableModel = new DefaultTableModel(
-            new String[] {
-                "Month",
-                "Category",
-                "Budget Amount (€)",
-                "Total Spent (€)",
-                "Remaining (€)"
-            }, 0
-        ) {
+                new String[] { "Month", "Category", "Budget Amount (€)", "Total Spent (€)", "Remaining (€)" }, 0) {
             private static final long serialVersionUID = 1L;
 
             @Override
@@ -119,19 +100,14 @@ public class BudgetPanel extends JPanel implements BudgetView {
         budgetsTable = new JTable(tableModel);
         budgetsTable.setName("budgetsTable");
 
-        JPanel centerPanel = new JPanel(
-            new BorderLayout(10, 10)
-        );
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
 
         centerPanel.add(formPanel, BorderLayout.NORTH);
-        centerPanel.add(
-            new JScrollPane(budgetsTable),
-            BorderLayout.CENTER
-        );
+        centerPanel.add(new JScrollPane(budgetsTable), BorderLayout.CENTER);
 
         add(centerPanel, BorderLayout.CENTER);
 
-     // Delegate button action to the controller
+        // Delegate button action to the controller
         addBudgetButton.addActionListener(e -> {
             if (addBudgetListener != null) {
                 addBudgetListener.run();
@@ -169,11 +145,9 @@ public class BudgetPanel extends JPanel implements BudgetView {
     public void setDeleteBudgetListener(Runnable listener) {
         this.deleteBudgetListener = listener;
     }
-    
+
     @Override
-    public void showAllBudgets(
-            List<Budget> budgets,
-            List<Expense> expenses) {
+    public void showAllBudgets(List<Budget> budgets, List<Expense> expenses) {
 
         this.budgets.clear();
         this.budgets.addAll(budgets);
@@ -182,9 +156,7 @@ public class BudgetPanel extends JPanel implements BudgetView {
     }
 
     @Override
-    public void budgetAdded(
-            Budget budget,
-            List<Expense> expenses) {
+    public void budgetAdded(Budget budget, List<Expense> expenses) {
 
         budgets.add(budget);
 
@@ -199,19 +171,13 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
             BigDecimal spent = budget.calculateSpent(expenses);
 
-            BigDecimal remaining =
-                budget.calculateRemaining(expenses);
+            BigDecimal remaining = budget.calculateRemaining(expenses);
 
-            tableModel.addRow(new Object[] {
-                budget.getMonth(),
-                budget.getCategory(),
-                budget.getAmount(),
-                spent,
-                remaining
-            });
+            tableModel.addRow(
+                    new Object[] { budget.getMonth(), budget.getCategory(), budget.getAmount(), spent, remaining });
         }
     }
-    
+
     @Override
     public Long getSelectedBudgetId() {
         int selectedRow = budgetsTable.getSelectedRow();
@@ -220,9 +186,7 @@ public class BudgetPanel extends JPanel implements BudgetView {
             return null;
         }
 
-        return budgets.get(
-            budgetsTable.convertRowIndexToModel(selectedRow)
-        ).getId();
+        return budgets.get(budgetsTable.convertRowIndexToModel(selectedRow)).getId();
     }
 
     @Override
@@ -237,29 +201,19 @@ public class BudgetPanel extends JPanel implements BudgetView {
 
     @Override
     public void showError(String message) {
-        JOptionPane.showMessageDialog(
-            this,
-            message,
-            "Budget Error",
-            JOptionPane.ERROR_MESSAGE
-        );
+        JOptionPane.showMessageDialog(this, message, "Budget Error", JOptionPane.ERROR_MESSAGE);
     }
-    
+
     @Override
     public void budgetDeleted(Long budgetId, List<Expense> expenses) {
         budgets.removeIf(budget -> budgetId.equals(budget.getId()));
         refreshBudgets(expenses);
     }
-    
+
     @Override
     public boolean confirmBudgetDeletion() {
-        int result = JOptionPane.showConfirmDialog(
-            this,
-            "Are you sure you want to delete this budget?",
-            "Confirm Budget Deletion",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
+        int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete this budget?",
+                "Confirm Budget Deletion", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
         return result == JOptionPane.YES_OPTION;
     }

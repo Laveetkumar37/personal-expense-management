@@ -42,23 +42,19 @@ public class Budget {
     public Budget(BigDecimal amount, String category, YearMonth month) {
 
         if (amount == null) {
-            throw new IllegalArgumentException(
-                    "Budget amount cannot be null");
+            throw new IllegalArgumentException("Budget amount cannot be null");
         }
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Budget amount must be greater than zero");
+            throw new IllegalArgumentException("Budget amount must be greater than zero");
         }
 
         if (category == null || category.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Budget category cannot be empty");
+            throw new IllegalArgumentException("Budget category cannot be empty");
         }
 
         if (month == null) {
-            throw new IllegalArgumentException(
-                    "Budget month cannot be null");
+            throw new IllegalArgumentException("Budget month cannot be null");
         }
 
         this.amount = amount;
@@ -84,8 +80,7 @@ public class Budget {
 
     public void setCategoryEntity(Category category) {
         if (category == null) {
-            throw new IllegalArgumentException(
-                    "Category cannot be null");
+            throw new IllegalArgumentException("Category cannot be null");
         }
         this.category = category;
     }
@@ -97,16 +92,14 @@ public class Budget {
     public BigDecimal calculateSpent(List<Expense> expenses) {
 
         if (expenses == null) {
-            throw new IllegalArgumentException(
-                    "Expense list cannot be null");
+            throw new IllegalArgumentException("Expense list cannot be null");
         }
 
         BigDecimal total = BigDecimal.ZERO;
 
         for (Expense expense : expenses) {
 
-            if (expense != null
-                    && category.getName().equals(expense.getCategory())
+            if (expense != null && category.getName().equals(expense.getCategory())
                     && YearMonth.from(expense.getDate()).equals(month)) {
 
                 total = total.add(expense.getAmount());

@@ -45,12 +45,7 @@ public class ExpenseStepDefinitions {
     @When("I create the expense")
     public void i_create_the_expense() {
         try {
-            expense = new Expense(
-                    amount,
-                    description,
-                    date,
-                    category
-            );
+            expense = new Expense(amount, description, date, category);
         } catch (IllegalArgumentException ex) {
             exception = ex;
         }
@@ -66,12 +61,7 @@ public class ExpenseStepDefinitions {
     public void the_expense_amount_should_be(double expectedAmount) {
         assertNotNull(expense);
 
-        assertEquals(
-                0,
-                expense.getAmount().compareTo(
-                        BigDecimal.valueOf(expectedAmount)
-                )
-        );
+        assertEquals(0, expense.getAmount().compareTo(BigDecimal.valueOf(expectedAmount)));
     }
 
     @Then("the expense should be rejected")

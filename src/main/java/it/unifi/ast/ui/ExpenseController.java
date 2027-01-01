@@ -13,14 +13,10 @@ public class ExpenseController {
     private final ExpenseView view;
     private final ExpenseService expenseService;
 
-    public ExpenseController(
-            ExpenseView view,
-            ExpenseService expenseService) {
+    public ExpenseController(ExpenseView view, ExpenseService expenseService) {
 
         if (view == null || expenseService == null) {
-            throw new IllegalArgumentException(
-                "View and ExpenseService cannot be null"
-            );
+            throw new IllegalArgumentException("View and ExpenseService cannot be null");
         }
 
         this.view = view;
@@ -38,15 +34,9 @@ public class ExpenseController {
             String category = view.getCategory();
             LocalDate date = LocalDate.parse(view.getDate());
 
-            Expense expense = new Expense(
-                amount,
-                description,
-                date,
-                category
-            );
+            Expense expense = new Expense(amount, description, date, category);
 
-            Expense savedExpense =
-                expenseService.addExpense(expense);
+            Expense savedExpense = expenseService.addExpense(expense);
 
             view.expenseAdded(savedExpense);
             view.clearForm();
@@ -59,8 +49,7 @@ public class ExpenseController {
 
     public void loadExpenses() {
         try {
-            List<Expense> expenses =
-                expenseService.getAllExpenses();
+            List<Expense> expenses = expenseService.getAllExpenses();
 
             view.showAllExpenses(expenses);
 
@@ -68,7 +57,7 @@ public class ExpenseController {
             view.showError(e.getMessage());
         }
     }
-    
+
     public void deleteExpense() {
         try {
             Long expenseId = view.getSelectedExpenseId();

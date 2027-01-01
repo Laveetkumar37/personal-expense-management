@@ -25,8 +25,7 @@ class ExpenseControllerTest {
         view = mock(ExpenseView.class);
         expenseService = mock(ExpenseService.class);
 
-        when(expenseService.getAllExpenses())
-            .thenReturn(List.of());
+        when(expenseService.getAllExpenses()).thenReturn(List.of());
 
         controller = new ExpenseController(view, expenseService);
     }
@@ -41,20 +40,14 @@ class ExpenseControllerTest {
 
     @Test
     void shouldAddValidExpenseSuccessfully() {
-        Expense savedExpense = new Expense(
-            new BigDecimal("25.50"),
-            "Lunch",
-            LocalDate.of(2026, 12, 24),
-            "Food"
-        );
+        Expense savedExpense = new Expense(new BigDecimal("25.50"), "Lunch", LocalDate.of(2026, 12, 24), "Food");
 
         when(view.getDescription()).thenReturn("Lunch");
         when(view.getAmount()).thenReturn("25.50");
         when(view.getCategory()).thenReturn("Food");
         when(view.getDate()).thenReturn("2026-12-24");
 
-        when(expenseService.addExpense(any(Expense.class)))
-            .thenReturn(savedExpense);
+        when(expenseService.addExpense(any(Expense.class))).thenReturn(savedExpense);
 
         controller.addExpense();
 
@@ -71,8 +64,7 @@ class ExpenseControllerTest {
 
         controller.addExpense();
 
-        verify(expenseService, never())
-            .addExpense(any(Expense.class));
+        verify(expenseService, never()).addExpense(any(Expense.class));
 
         verify(view).showError(any(String.class));
     }
@@ -84,14 +76,14 @@ class ExpenseControllerTest {
         when(view.getCategory()).thenReturn("Food");
         when(view.getDate()).thenReturn("2026-12-24");
 
-        when(expenseService.addExpense(any(Expense.class)))
-            .thenThrow(new RuntimeException("Database error"));
+        when(expenseService.addExpense(any(Expense.class))).thenThrow(new RuntimeException("Database error"));
 
         controller.addExpense();
 
         verify(view).showError("Database error");
         verify(view, never()).clearForm();
     }
+
     @Test
     void shouldDisplayErrorWhenNoExpenseIsSelected() {
 
@@ -99,14 +91,13 @@ class ExpenseControllerTest {
 
         controller.deleteExpense();
 
-        verify(view).showError(
-            "Please select an expense to delete."
-        );
+        verify(view).showError("Please select an expense to delete.");
 
         verify(view, never()).confirmExpenseDeletion();
 
         verify(expenseService, never()).deleteExpense(anyLong());
     }
+
     @Test
     void shouldDeleteExpenseSuccessfully() {
 
@@ -124,6 +115,7 @@ class ExpenseControllerTest {
 
         verify(view).showSuccess("Expense deleted successfully!");
     }
+
     @Test
     void shouldNotDeleteExpenseWhenUserCancels() {
 
@@ -141,6 +133,7 @@ class ExpenseControllerTest {
         verify(view, never()).expenseDeleted(anyLong());
         verify(view, never()).showSuccess(anyString());
     }
+
     @Test
     void shouldDisplayErrorWhenExpenseDeletionFails() {
 
@@ -159,11 +152,11 @@ class ExpenseControllerTest {
         verify(view, never()).expenseDeleted(anyLong());
         verify(view, never()).showSuccess(anyString());
     }
+
     @Test
     void shouldDisplayErrorWhenLoadingExpensesFails() {
 
-        when(expenseService.getAllExpenses())
-                .thenThrow(new RuntimeException("Database unavailable"));
+        when(expenseService.getAllExpenses()).thenThrow(new RuntimeException("Database unavailable"));
 
         clearInvocations(view);
 
@@ -173,20 +166,17 @@ class ExpenseControllerTest {
 
         verify(view, never()).showAllExpenses(anyList());
     }
-    
+
     @Test
     void shouldRejectNullDependencies() {
 
-        org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () -> new ExpenseController(null, expenseService)
-        );
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ExpenseController(null, expenseService));
 
-        org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () -> new ExpenseController(view, null)
-        );
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ExpenseController(view, null));
     }
+
     @Test
     void shouldDisplayErrorWhenExpenseDeletionThrowsException() {
 
@@ -195,14 +185,11 @@ class ExpenseControllerTest {
         when(view.getSelectedExpenseId()).thenReturn(expenseId);
         when(view.confirmExpenseDeletion()).thenReturn(true);
 
-        when(expenseService.deleteExpense(expenseId))
-                .thenThrow(new RuntimeException("Database unavailable"));
+        when(expenseService.deleteExpense(expenseId)).thenThrow(new RuntimeException("Database unavailable"));
 
         controller.deleteExpense();
 
-        verify(view).showError(
-                "Could not delete expense: Database unavailable"
-        );
+        verify(view).showError("Could not delete expense: Database unavailable");
 
         verify(view, never()).expenseDeleted(anyLong());
         verify(view, never()).showSuccess(anyString());

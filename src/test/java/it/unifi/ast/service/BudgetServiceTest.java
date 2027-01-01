@@ -26,10 +26,7 @@ class BudgetServiceTest {
 
     @Test
     void shouldRejectNullRepository() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new BudgetService(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new BudgetService(null));
     }
 
     @Test
@@ -46,20 +43,14 @@ class BudgetServiceTest {
 
     @Test
     void shouldRejectNullBudget() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> budgetService.addBudget(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> budgetService.addBudget(null));
 
         verify(budgetRepository, never()).save(any());
     }
 
     @Test
     void shouldReturnAllBudgets() {
-        List<Budget> budgets = List.of(
-            mock(Budget.class),
-            mock(Budget.class)
-        );
+        List<Budget> budgets = List.of(mock(Budget.class), mock(Budget.class));
 
         when(budgetRepository.findAll()).thenReturn(budgets);
 
@@ -74,8 +65,7 @@ class BudgetServiceTest {
     void shouldReturnBudgetById() {
         Budget budget = mock(Budget.class);
 
-        when(budgetRepository.findById(1L))
-            .thenReturn(Optional.of(budget));
+        when(budgetRepository.findById(1L)).thenReturn(Optional.of(budget));
 
         Optional<Budget> result = budgetService.getBudgetById(1L);
 
@@ -86,8 +76,7 @@ class BudgetServiceTest {
 
     @Test
     void shouldReturnEmptyWhenBudgetDoesNotExist() {
-        when(budgetRepository.findById(99L))
-            .thenReturn(Optional.empty());
+        when(budgetRepository.findById(99L)).thenReturn(Optional.empty());
 
         Optional<Budget> result = budgetService.getBudgetById(99L);
 
@@ -97,10 +86,7 @@ class BudgetServiceTest {
 
     @Test
     void shouldRejectNullBudgetIdWhenSearching() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> budgetService.getBudgetById(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> budgetService.getBudgetById(null));
 
         verify(budgetRepository, never()).findById(any());
     }
@@ -127,10 +113,7 @@ class BudgetServiceTest {
 
     @Test
     void shouldRejectNullBudgetIdWhenDeleting() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> budgetService.deleteBudget(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> budgetService.deleteBudget(null));
 
         verify(budgetRepository, never()).deleteById(any());
     }

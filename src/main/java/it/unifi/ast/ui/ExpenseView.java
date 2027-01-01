@@ -26,7 +26,7 @@ public interface ExpenseView {
     void showSuccess(String message);
 
     void showError(String message);
-    
+
     void setDeleteExpenseListener(Runnable listener);
 
     Long getSelectedExpenseId();

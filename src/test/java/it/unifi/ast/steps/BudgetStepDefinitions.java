@@ -28,7 +28,7 @@ public class BudgetStepDefinitions {
     private List<Expense> expenses;
     private BigDecimal spentAmount;
     private BigDecimal remainingAmount;
-    
+
     @Given("I have a budget amount of {double}")
     public void i_have_a_budget_amount_of(double amount) {
         this.amount = BigDecimal.valueOf(amount);
@@ -62,8 +62,7 @@ public class BudgetStepDefinitions {
     @Then("the budget amount should be {double}")
     public void the_budget_amount_should_be(double expectedAmount) {
         assertNotNull(budget);
-        assertEquals(0, budget.getAmount().compareTo(
-                BigDecimal.valueOf(expectedAmount)));
+        assertEquals(0, budget.getAmount().compareTo(BigDecimal.valueOf(expectedAmount)));
     }
 
     @Then("the budget should be rejected")
@@ -75,28 +74,17 @@ public class BudgetStepDefinitions {
     // Budget calculation scenarios
 
     @Given("I have a budget of {double} for category {string} in month {string}")
-    public void i_have_a_budget_for_category_in_month(
-            double amount, String category, String month) {
+    public void i_have_a_budget_for_category_in_month(double amount, String category, String month) {
 
-        this.budget = new Budget(
-                BigDecimal.valueOf(amount),
-                category,
-                YearMonth.parse(month)
-        );
+        this.budget = new Budget(BigDecimal.valueOf(amount), category, YearMonth.parse(month));
 
         this.expenses = new ArrayList<>();
     }
 
     @Given("I record an expense of {double} for category {string} on {string}")
-    public void i_record_an_expense_for_category_on(
-            double amount, String category, String date) {
+    public void i_record_an_expense_for_category_on(double amount, String category, String date) {
 
-        Expense expense = new Expense(
-                BigDecimal.valueOf(amount),
-                "BDD test expense",
-                LocalDate.parse(date),
-                category
-        );
+        Expense expense = new Expense(BigDecimal.valueOf(amount), "BDD test expense", LocalDate.parse(date), category);
 
         expenses.add(expense);
     }
@@ -110,11 +98,9 @@ public class BudgetStepDefinitions {
     public void the_total_spent_amount_should_be(double expectedAmount) {
         assertNotNull(spentAmount);
 
-        assertEquals(0, spentAmount.compareTo(
-                BigDecimal.valueOf(expectedAmount)));
+        assertEquals(0, spentAmount.compareTo(BigDecimal.valueOf(expectedAmount)));
     }
-    
-    
+
     @When("I calculate the remaining amount for the budget")
     public void i_calculate_the_remaining_amount_for_the_budget() {
         remainingAmount = budget.calculateRemaining(expenses);
@@ -124,7 +110,6 @@ public class BudgetStepDefinitions {
     public void the_remaining_budget_amount_should_be(double expectedAmount) {
         assertNotNull(remainingAmount);
 
-        assertEquals(0, remainingAmount.compareTo(
-                BigDecimal.valueOf(expectedAmount)));
+        assertEquals(0, remainingAmount.compareTo(BigDecimal.valueOf(expectedAmount)));
     }
 }

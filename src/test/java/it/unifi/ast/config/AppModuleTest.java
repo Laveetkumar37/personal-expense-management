@@ -25,8 +25,7 @@ class AppModuleTest {
     void shouldProvideJpaExpenseRepository() {
         Injector injector = createInjector();
 
-        ExpenseRepository repository =
-                injector.getInstance(ExpenseRepository.class);
+        ExpenseRepository repository = injector.getInstance(ExpenseRepository.class);
 
         assertThat(repository).isInstanceOf(JpaExpenseRepository.class);
     }
@@ -35,8 +34,7 @@ class AppModuleTest {
     void shouldProvideJpaBudgetRepository() {
         Injector injector = createInjector();
 
-        BudgetRepository repository =
-                injector.getInstance(BudgetRepository.class);
+        BudgetRepository repository = injector.getInstance(BudgetRepository.class);
 
         assertThat(repository).isInstanceOf(JpaBudgetRepository.class);
     }
@@ -45,8 +43,7 @@ class AppModuleTest {
     void shouldCreateExpenseService() {
         Injector injector = createInjector();
 
-        ExpenseService service =
-                injector.getInstance(ExpenseService.class);
+        ExpenseService service = injector.getInstance(ExpenseService.class);
 
         assertThat(service).isNotNull();
     }
@@ -55,8 +52,7 @@ class AppModuleTest {
     void shouldCreateBudgetService() {
         Injector injector = createInjector();
 
-        BudgetService service =
-                injector.getInstance(BudgetService.class);
+        BudgetService service = injector.getInstance(BudgetService.class);
 
         assertThat(service).isNotNull();
     }

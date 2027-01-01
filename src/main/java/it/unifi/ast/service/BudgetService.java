@@ -7,6 +7,7 @@ import java.util.Optional;
 import it.unifi.ast.model.Budget;
 import it.unifi.ast.repository.BudgetRepository;
 import com.google.inject.Inject;
+
 public class BudgetService {
 
     private final BudgetRepository budgetRepository;
@@ -15,9 +16,7 @@ public class BudgetService {
     @Inject
     public BudgetService(BudgetRepository budgetRepository) {
         if (budgetRepository == null) {
-            throw new IllegalArgumentException(
-                "BudgetRepository cannot be null"
-            );
+            throw new IllegalArgumentException("BudgetRepository cannot be null");
         }
 
         this.budgetRepository = budgetRepository;
@@ -26,9 +25,7 @@ public class BudgetService {
     // Add a new budget
     public Budget addBudget(Budget budget) {
         if (budget == null) {
-            throw new IllegalArgumentException(
-                "Budget cannot be null"
-            );
+            throw new IllegalArgumentException("Budget cannot be null");
         }
 
         return budgetRepository.save(budget);
@@ -42,9 +39,7 @@ public class BudgetService {
     // Retrieve a budget by ID
     public Optional<Budget> getBudgetById(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Budget ID cannot be null"
-            );
+            throw new IllegalArgumentException("Budget ID cannot be null");
         }
 
         return budgetRepository.findById(id);
@@ -53,9 +48,7 @@ public class BudgetService {
     // Delete a budget by ID
     public boolean deleteBudget(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Budget ID cannot be null"
-            );
+            throw new IllegalArgumentException("Budget ID cannot be null");
         }
 
         return budgetRepository.deleteById(id);

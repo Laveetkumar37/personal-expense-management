@@ -24,11 +24,8 @@ import jakarta.persistence.EntityManagerFactory;
 class JpaUtilTest {
 
     @Container
-    private static final MySQLContainer<?> MYSQL =
-            new MySQLContainer<>("mysql:8.0")
-                    .withDatabaseName("personal_expense_db")
-                    .withUsername("testuser")
-                    .withPassword("testpassword");
+    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+            .withDatabaseName("personal_expense_db").withUsername("testuser").withPassword("testpassword");
 
     private String previousUser;
     private String previousPassword;
@@ -110,58 +107,39 @@ class JpaUtilTest {
 
     @Test
     void shouldCreateJpaPropertiesWithDatabaseUrl() {
-        Map<String, Object> properties =
-                JpaUtil.createJpaProperties(
-                        "testuser",
-                        "testpassword",
-                        "jdbc:mysql://localhost:3306/testdb");
+        Map<String, Object> properties = JpaUtil.createJpaProperties("testuser", "testpassword",
+                "jdbc:mysql://localhost:3306/testdb");
 
-        assertEquals(
-                "testuser",
-                properties.get("jakarta.persistence.jdbc.user"));
+        assertEquals("testuser", properties.get("jakarta.persistence.jdbc.user"));
 
-        assertEquals(
-                "testpassword",
-                properties.get("jakarta.persistence.jdbc.password"));
+        assertEquals("testpassword", properties.get("jakarta.persistence.jdbc.password"));
 
-        assertEquals(
-                "jdbc:mysql://localhost:3306/testdb",
-                properties.get("jakarta.persistence.jdbc.url"));
+        assertEquals("jdbc:mysql://localhost:3306/testdb", properties.get("jakarta.persistence.jdbc.url"));
     }
 
     @Test
     void shouldCreateJpaPropertiesWithoutDatabaseUrl() {
-        Map<String, Object> properties =
-                JpaUtil.createJpaProperties(
-                        "testuser",
-                        "testpassword",
-                        null);
+        Map<String, Object> properties = JpaUtil.createJpaProperties("testuser", "testpassword", null);
 
-        assertFalse(
-                properties.containsKey("jakarta.persistence.jdbc.url"));
+        assertFalse(properties.containsKey("jakarta.persistence.jdbc.url"));
     }
 
     @Test
     void shouldThrowExceptionWhenDatabaseCredentialsAreMissing() {
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
                 () -> JpaUtil.createJpaProperties("", "", null));
 
-        assertEquals(
-                "Database environment variables are missing.",
-                exception.getMessage());
+        assertEquals("Database environment variables are missing.", exception.getMessage());
     }
 
     @Test
     void shouldDetectNullUsername() {
-        assertTrue(
-                JpaUtil.credentialsAreMissing(null, "testpassword"));
+        assertTrue(JpaUtil.credentialsAreMissing(null, "testpassword"));
     }
 
     @Test
     void shouldDetectNullPassword() {
-        assertTrue(
-                JpaUtil.credentialsAreMissing("testuser", null));
+        assertTrue(JpaUtil.credentialsAreMissing("testuser", null));
     }
 
     private void restoreProperty(String key, String previousValue) {
@@ -171,16 +149,14 @@ class JpaUtilTest {
             System.setProperty(key, previousValue);
         }
     }
-    
+
     @Test
     void shouldDetectBlankUsername() {
-        assertTrue(
-                JpaUtil.credentialsAreMissing("", "testpassword"));
+        assertTrue(JpaUtil.credentialsAreMissing("", "testpassword"));
     }
 
     @Test
     void shouldDetectBlankPassword() {
-        assertTrue(
-                JpaUtil.credentialsAreMissing("testuser", ""));
+        assertTrue(JpaUtil.credentialsAreMissing("testuser", ""));
     }
 }

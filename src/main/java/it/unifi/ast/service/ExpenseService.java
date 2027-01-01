@@ -15,9 +15,7 @@ public class ExpenseService {
     @Inject
     public ExpenseService(ExpenseRepository expenseRepository) {
         if (expenseRepository == null) {
-            throw new IllegalArgumentException(
-                "ExpenseRepository cannot be null"
-            );
+            throw new IllegalArgumentException("ExpenseRepository cannot be null");
         }
 
         this.expenseRepository = expenseRepository;
@@ -26,9 +24,7 @@ public class ExpenseService {
     // Add a new expense
     public Expense addExpense(Expense expense) {
         if (expense == null) {
-            throw new IllegalArgumentException(
-                "Expense cannot be null"
-            );
+            throw new IllegalArgumentException("Expense cannot be null");
         }
 
         return expenseRepository.save(expense);
@@ -42,9 +38,7 @@ public class ExpenseService {
     // Retrieve an expense by ID
     public Optional<Expense> getExpenseById(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Expense ID cannot be null"
-            );
+            throw new IllegalArgumentException("Expense ID cannot be null");
         }
 
         return expenseRepository.findById(id);
@@ -53,9 +47,7 @@ public class ExpenseService {
     // Delete an expense by ID
     public boolean deleteExpense(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException(
-                "Expense ID cannot be null"
-            );
+            throw new IllegalArgumentException("Expense ID cannot be null");
         }
 
         return expenseRepository.deleteById(id);

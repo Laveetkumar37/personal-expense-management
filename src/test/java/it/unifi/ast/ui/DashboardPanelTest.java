@@ -51,8 +51,7 @@ class DashboardPanelTest {
         DashboardPanel panel = new DashboardPanel();
         AtomicBoolean dialogShown = new AtomicBoolean(false);
 
-        Thread dialogThread = new Thread(
-                () -> panel.showError("Test error"));
+        Thread dialogThread = new Thread(() -> panel.showError("Test error"));
 
         dialogThread.start();
 
@@ -60,8 +59,7 @@ class DashboardPanelTest {
 
         while (System.currentTimeMillis() < deadline) {
             for (Window window : Window.getWindows()) {
-                if (window instanceof Dialog dialog
-                        && dialog.isShowing()
+                if (window instanceof Dialog dialog && dialog.isShowing()
                         && dialog.getTitle().equals("Dashboard Error")) {
                     dialogShown.set(true);
                     SwingUtilities.invokeAndWait(() -> {

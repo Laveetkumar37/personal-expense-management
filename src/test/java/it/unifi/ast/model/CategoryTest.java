@@ -31,13 +31,11 @@ class CategoryTest {
 
     @Test
     void shouldRejectNullCategoryName() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Category(null));
+        assertThrows(IllegalArgumentException.class, () -> new Category(null));
     }
 
     @Test
     void shouldRejectBlankCategoryName() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Category("   "));
+        assertThrows(IllegalArgumentException.class, () -> new Category("   "));
     }
 }

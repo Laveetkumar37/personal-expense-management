@@ -14,32 +14,21 @@ class ExpenseEntityAccessTest {
 
     @Test
     void shouldReturnNullIdBeforePersistence() {
-        Expense expense = new Expense(
-                new BigDecimal("25.50"),
-                "Lunch"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Lunch");
 
         assertNull(expense.getId());
     }
 
     @Test
     void shouldReturnCategoryEntity() {
-        Expense expense = new Expense(
-                new BigDecimal("25.50"),
-                "Lunch",
-                LocalDate.of(2026, 12, 22),
-                "Food"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Lunch", LocalDate.of(2026, 12, 22), "Food");
 
         assertEquals("Food", expense.getCategoryEntity().getName());
     }
 
     @Test
     void shouldUpdateCategoryEntity() {
-        Expense expense = new Expense(
-                new BigDecimal("25.50"),
-                "Lunch"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Lunch");
 
         Category category = new Category("Transport");
 
@@ -50,14 +39,8 @@ class ExpenseEntityAccessTest {
 
     @Test
     void shouldRejectNullCategoryEntity() {
-        Expense expense = new Expense(
-                new BigDecimal("25.50"),
-                "Lunch"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Lunch");
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> expense.setCategoryEntity(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> expense.setCategoryEntity(null));
     }
 }

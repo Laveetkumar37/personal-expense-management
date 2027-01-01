@@ -19,8 +19,7 @@ public class JpaBudgetRepository implements BudgetRepository {
             throw new IllegalArgumentException("Budget cannot be null");
         }
 
-        EntityManager em =
-                JpaUtil.getEntityManagerFactory().createEntityManager();
+        EntityManager em = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         EntityTransaction transaction = em.getTransaction();
 
@@ -29,11 +28,8 @@ public class JpaBudgetRepository implements BudgetRepository {
 
             String categoryName = budget.getCategory();
 
-            List<Category> categories = em.createQuery(
-                    "SELECT c FROM Category c WHERE c.name = :name",
-                    Category.class)
-                    .setParameter("name", categoryName)
-                    .getResultList();
+            List<Category> categories = em.createQuery("SELECT c FROM Category c WHERE c.name = :name", Category.class)
+                    .setParameter("name", categoryName).getResultList();
 
             Category category;
 
@@ -54,10 +50,7 @@ public class JpaBudgetRepository implements BudgetRepository {
             return budget;
 
         } catch (RuntimeException ex) {
-            BudgetTransactionRollback.rollbackIfActive(
-                    transaction.isActive(),
-                    transaction::rollback
-            );
+            BudgetTransactionRollback.rollbackIfActive(transaction.isActive(), transaction::rollback);
             throw ex;
 
         } finally {
@@ -67,14 +60,10 @@ public class JpaBudgetRepository implements BudgetRepository {
 
     public List<Budget> findAll() {
 
-        EntityManager em =
-                JpaUtil.getEntityManagerFactory().createEntityManager();
+        EntityManager em = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         try {
-            return em.createQuery(
-                    "SELECT b FROM Budget b ORDER BY b.month DESC",
-                    Budget.class)
-                    .getResultList();
+            return em.createQuery("SELECT b FROM Budget b ORDER BY b.month DESC", Budget.class).getResultList();
 
         } finally {
             em.close();
@@ -87,8 +76,7 @@ public class JpaBudgetRepository implements BudgetRepository {
             throw new IllegalArgumentException("Budget ID cannot be null");
         }
 
-        EntityManager em =
-                JpaUtil.getEntityManagerFactory().createEntityManager();
+        EntityManager em = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         try {
             return Optional.ofNullable(em.find(Budget.class, id));
@@ -104,8 +92,7 @@ public class JpaBudgetRepository implements BudgetRepository {
             throw new IllegalArgumentException("Budget ID cannot be null");
         }
 
-        EntityManager em =
-                JpaUtil.getEntityManagerFactory().createEntityManager();
+        EntityManager em = JpaUtil.getEntityManagerFactory().createEntityManager();
 
         EntityTransaction transaction = em.getTransaction();
 
@@ -126,10 +113,7 @@ public class JpaBudgetRepository implements BudgetRepository {
             return true;
 
         } catch (RuntimeException ex) {
-            BudgetTransactionRollback.rollbackIfActive(
-                    transaction.isActive(),
-                    transaction::rollback
-            );
+            BudgetTransactionRollback.rollbackIfActive(transaction.isActive(), transaction::rollback);
             throw ex;
 
         } finally {

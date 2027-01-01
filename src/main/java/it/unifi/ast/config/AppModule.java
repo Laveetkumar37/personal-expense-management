@@ -13,10 +13,8 @@ public class AppModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        bind(ExpenseRepository.class)
-            .to(JpaExpenseRepository.class);
+        bind(ExpenseRepository.class).to(JpaExpenseRepository.class);
 
-        bind(BudgetRepository.class)
-            .to(JpaBudgetRepository.class);
+        bind(BudgetRepository.class).to(JpaBudgetRepository.class);
     }
 }

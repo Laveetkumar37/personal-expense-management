@@ -32,15 +32,10 @@ public class PersonalExpenseSwingView extends JFrame {
     private BudgetService budgetService;
 
     public static void main(String[] args) {
-        scheduleStartup(
-                EventQueue::invokeLater,
-                PersonalExpenseSwingView::new
-        );
+        scheduleStartup(EventQueue::invokeLater, PersonalExpenseSwingView::new);
     }
 
-    static void scheduleStartup(
-            Consumer<Runnable> scheduler,
-            Supplier<PersonalExpenseSwingView> viewSupplier) {
+    static void scheduleStartup(Consumer<Runnable> scheduler, Supplier<PersonalExpenseSwingView> viewSupplier) {
 
         scheduler.accept(() -> launchApplication(viewSupplier));
     }
@@ -126,8 +121,7 @@ public class PersonalExpenseSwingView extends JFrame {
 
         ExpensesPanel expensesPanel = new ExpensesPanel(sharedExpenses);
 
-        ExpenseController expenseController =
-                new ExpenseController(expensesPanel, expenseService);
+        ExpenseController expenseController = new ExpenseController(expensesPanel, expenseService);
 
         mainContentPanel.add(expensesPanel, "EXPENSES");
 
@@ -150,7 +144,7 @@ public class PersonalExpenseSwingView extends JFrame {
             cardLayout.show(mainContentPanel, "BUDGETS");
         });
 
-     // Load Dashboard when the window opens
+        // Load Dashboard when the window opens
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowOpened(WindowEvent e) {

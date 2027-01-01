@@ -18,24 +18,18 @@ public interface BudgetView {
 
     void setDeleteBudgetListener(Runnable listener);
 
-    void showAllBudgets(
-            List<Budget> budgets,
-            List<Expense> expenses
-    );
+    void showAllBudgets(List<Budget> budgets, List<Expense> expenses);
 
-    void budgetAdded(
-            Budget budget,
-            List<Expense> expenses
-    );
+    void budgetAdded(Budget budget, List<Expense> expenses);
 
     void clearForm();
 
     void showSuccess(String message);
 
     void showError(String message);
-    
+
     void budgetDeleted(Long budgetId, List<Expense> expenses);
-    
+
     Long getSelectedBudgetId();
 
     boolean confirmBudgetDeletion();

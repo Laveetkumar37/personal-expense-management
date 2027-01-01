@@ -12,10 +12,7 @@ class ExpenseTransactionRollbackTest {
     void shouldExecuteRollbackWhenTransactionIsActive() {
         AtomicInteger counter = new AtomicInteger(0);
 
-        ExpenseTransactionRollback.rollbackIfActive(
-                true,
-                counter::incrementAndGet
-        );
+        ExpenseTransactionRollback.rollbackIfActive(true, counter::incrementAndGet);
 
         assertEquals(1, counter.get());
     }
@@ -24,10 +21,7 @@ class ExpenseTransactionRollbackTest {
     void shouldNotExecuteRollbackWhenTransactionIsInactive() {
         AtomicInteger counter = new AtomicInteger(0);
 
-        ExpenseTransactionRollback.rollbackIfActive(
-                false,
-                counter::incrementAndGet
-        );
+        ExpenseTransactionRollback.rollbackIfActive(false, counter::incrementAndGet);
 
         assertEquals(0, counter.get());
     }

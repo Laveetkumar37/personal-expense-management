@@ -26,8 +26,7 @@ public class Category {
     public Category(String name) {
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Category name cannot be empty");
+            throw new IllegalArgumentException("Category name cannot be empty");
         }
 
         this.name = name.trim();

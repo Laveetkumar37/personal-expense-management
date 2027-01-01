@@ -8,15 +8,11 @@ public class JpaConnectionCheck {
     public static void main(String[] args) {
 
         try {
-            EntityManagerFactory factory =
-                    JpaUtil.getEntityManagerFactory();
+            EntityManagerFactory factory = JpaUtil.getEntityManagerFactory();
 
-            try (EntityManager entityManager =
-                    factory.createEntityManager()) {
+            try (EntityManager entityManager = factory.createEntityManager()) {
 
-                Object result = entityManager
-                        .createNativeQuery("SELECT 1")
-                        .getSingleResult();
+                Object result = entityManager.createNativeQuery("SELECT 1").getSingleResult();
 
                 System.out.println("MySQL connection successful!");
                 System.out.println("Query result: " + result);

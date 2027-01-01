@@ -296,7 +296,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
-    
+
     @Test
     void shouldCallDeleteBudgetListenerWhenButtonIsClicked() {
         AtomicBoolean listenerCalled = new AtomicBoolean(false);
@@ -307,7 +307,7 @@ class BudgetPanelTest {
 
         assertThat(listenerCalled).isTrue();
     }
-    
+
     @Test
     void shouldAllowButtonClicksWhenListenersAreNotRegistered() {
         BudgetPanel emptyPanel = new BudgetPanel(new ArrayList<>());

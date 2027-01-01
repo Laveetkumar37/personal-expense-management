@@ -50,7 +50,6 @@ public class ExpenseTest {
             new Expense(new BigDecimal("25.50"), "");
         });
     }
-    
 
     // Test 6: Null descriptions must be rejected
     @Test
@@ -71,75 +70,50 @@ public class ExpenseTest {
     // Test 8: Valid descriptions must be stored correctly
     @Test
     public void shouldStoreDescription() {
-        Expense expense = new Expense(
-            new BigDecimal("25.50"), "Groceries"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Groceries");
 
         assertEquals("Groceries", expense.getDescription());
     }
-    
- // Test 9: Null expense dates must be rejected
+
+    // Test 9: Null expense dates must be rejected
     @Test
     public void shouldRejectNullDate() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Expense(
-                new BigDecimal("25.50"),
-                "Groceries",
-                null
-            );
+            new Expense(new BigDecimal("25.50"), "Groceries", null);
         });
     }
-    
- // Test 10: Valid expense dates must be stored correctly
+
+    // Test 10: Valid expense dates must be stored correctly
     @Test
     public void shouldStoreDate() {
         LocalDate date = LocalDate.of(2026, 11, 16);
 
-        Expense expense = new Expense(
-            new BigDecimal("25.50"),
-            "Groceries",
-            date
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Groceries", date);
 
         assertEquals(date, expense.getDate());
     }
-    
- // Test 11: Null expense categories must be rejected
+
+    // Test 11: Null expense categories must be rejected
     @Test
     public void shouldRejectNullCategory() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Expense(
-                new BigDecimal("25.50"),
-                "Groceries",
-                LocalDate.of(2026, 11, 16),
-                null
-            );
+            new Expense(new BigDecimal("25.50"), "Groceries", LocalDate.of(2026, 11, 16), null);
         });
     }
-    
- // Test 12: Valid expense categories must be stored correctly
+
+    // Test 12: Valid expense categories must be stored correctly
     @Test
     public void shouldStoreCategory() {
-        Expense expense = new Expense(
-            new BigDecimal("25.50"),
-            "Groceries",
-            LocalDate.of(2026, 11, 16),
-            "Food"
-        );
+        Expense expense = new Expense(new BigDecimal("25.50"), "Groceries", LocalDate.of(2026, 11, 16), "Food");
 
         assertEquals("Food", expense.getCategory());
     }
-    
- // Test 13: Empty expense categories must be rejected
+
+    // Test 13: Empty expense categories must be rejected
     @Test
     public void shouldRejectEmptyCategory() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Expense(
-                new BigDecimal("25.50"),
-                "Groceries",
-                LocalDate.of(2026, 11, 16),
-                ""
-            );
+            new Expense(new BigDecimal("25.50"), "Groceries", LocalDate.of(2026, 11, 16), "");
         });
     }
 

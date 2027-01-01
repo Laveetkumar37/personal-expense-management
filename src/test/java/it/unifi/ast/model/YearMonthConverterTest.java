@@ -36,16 +36,14 @@ class YearMonthConverterTest {
 
     @Test
     void shouldConvertDatabaseStringToYearMonth() {
-        YearMonth result =
-                converter.convertToEntityAttribute("2026-12");
+        YearMonth result = converter.convertToEntityAttribute("2026-12");
 
         assertEquals(YearMonth.of(2026, 12), result);
     }
 
     @Test
     void shouldReturnNullWhenConvertingNullDatabaseValue() {
-        YearMonth result =
-                converter.convertToEntityAttribute(null);
+        YearMonth result = converter.convertToEntityAttribute(null);
 
         assertNull(result);
     }

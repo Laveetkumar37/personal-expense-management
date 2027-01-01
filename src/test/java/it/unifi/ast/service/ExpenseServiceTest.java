@@ -27,20 +27,12 @@ class ExpenseServiceTest {
     }
 
     private Expense createExpense() {
-        return new Expense(
-            new BigDecimal("25.50"),
-            "Groceries",
-            LocalDate.of(2026, 11, 16),
-            "Food"
-        );
+        return new Expense(new BigDecimal("25.50"), "Groceries", LocalDate.of(2026, 11, 16), "Food");
     }
 
     @Test
     void shouldRejectNullRepository() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new ExpenseService(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new ExpenseService(null));
     }
 
     @Test
@@ -58,10 +50,7 @@ class ExpenseServiceTest {
 
     @Test
     void shouldRejectNullExpense() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> service.addExpense(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> service.addExpense(null));
 
         verify(repository, never()).save(any());
     }
@@ -83,8 +72,7 @@ class ExpenseServiceTest {
     void shouldGetExpenseById() {
         Expense expense = createExpense();
 
-        when(repository.findById(1L))
-            .thenReturn(Optional.of(expense));
+        when(repository.findById(1L)).thenReturn(Optional.of(expense));
 
         Optional<Expense> result = service.getExpenseById(1L);
 
@@ -95,8 +83,7 @@ class ExpenseServiceTest {
 
     @Test
     void shouldReturnEmptyWhenExpenseDoesNotExist() {
-        when(repository.findById(99L))
-            .thenReturn(Optional.empty());
+        when(repository.findById(99L)).thenReturn(Optional.empty());
 
         Optional<Expense> result = service.getExpenseById(99L);
 
@@ -106,10 +93,7 @@ class ExpenseServiceTest {
 
     @Test
     void shouldRejectNullExpenseId() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> service.getExpenseById(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> service.getExpenseById(null));
 
         verify(repository, never()).findById(any());
     }
@@ -136,10 +120,7 @@ class ExpenseServiceTest {
 
     @Test
     void shouldRejectNullIdWhenDeletingExpense() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> service.deleteExpense(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> service.deleteExpense(null));
 
         verify(repository, never()).deleteById(any());
     }
