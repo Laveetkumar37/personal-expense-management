@@ -70,3 +70,11 @@ jobs:
 
       - name: Build and analyze
         run: xvfb-run --auto-servernum mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.organization=${{ steps.auth.outputs.organization }} -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+
+
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: xjZLcOKGwWwjWdjpNcZZrHy5Ok4bBYzMU
+          file: target/site/jacoco/jacoco.xml
+          format: jacoco
